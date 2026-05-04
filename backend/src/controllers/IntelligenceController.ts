@@ -46,7 +46,8 @@ export class IntelligenceController {
   }
 
   /**
-   * Busca inteligência regional hierárquica por estado para as eleições 2026
+   * Busca inteligência regional hierárquica por estado para as eleições 2026.
+   * Usa buscas paralelas e específicas por cargo para maximizar a cobertura de candidatos.
    */
   static async getIntelligenceRegional(req: Request, res: Response) {
     try {
@@ -56,27 +57,51 @@ export class IntelligenceController {
         return res.status(400).json({ success: false, error: 'Estado é obrigatório' });
       }
 
-      const query = `pré-candidatos governo senado deputados federais e estaduais em ${estado} para as eleições 2026 notícias`;
+      // Buscas paralelas e específicas por cargo para melhor cobertura
+      const [resultsGov, resultsSen, resultsDeputados] = await Promise.allSettled([
+        SearchService.buscar(`candidatos governador ${estado} eleições 2026 pré-campanha pesquisa eleitoral`, 'advanced'),
+        SearchService.buscar(`candidatos senado ${estado} eleições 2026 reeleição disputa`, 'basic'),
+        SearchService.buscar(`deputados federais estaduais ${estado} eleições 2026 candidatos`, 'basic'),
+      ]);
+
+      // Consolida os resultados das buscas, ignorando falhas individuais
+      const allResults = [
+        ...(resultsGov.status === 'fulfilled' ? resultsGov.value : []),
+        ...(resultsSen.status === 'fulfilled' ? resultsSen.value : []),
+        ...(resultsDeputados.status === 'fulfilled' ? resultsDeputados.value : []),
+      ];
+
+      const prompt = `Você é um analista político especializado em eleições brasileiras de 2026.
       
-      const results = await SearchService.buscar(query, 'advanced');
+      Analise o cenário político do estado "${estado}" com base nos dados de busca abaixo E no seu conhecimento próprio sobre o cenário político atual do estado.
       
-      const prompt = `Analise o cenário político de ${estado} para 2026 com base nestes dados: ${JSON.stringify(results)}.
-      Organize a hierarquia de pré-candidatos.
+      DADOS DE BUSCA RECENTES:
+      ${JSON.stringify(allResults)}
       
-      Retorne um JSON com:
+      INSTRUÇÕES IMPORTANTES:
+      - USE PRIORITARIAMENTE os dados de busca fornecidos acima.
+      - COMPLEMENTE com seu conhecimento próprio sobre candidatos relevantes do estado que podem não ter aparecido nos resultados.
+      - Inclua TODOS os pré-candidatos relevantes, especialmente figuras proeminentes como prefeitos de capitais, ex-governadores, líderes partidários e parlamentares com grande base eleitoral.
+      - Para governadores: inclua de 3 a 6 nomes cotados. Priorize quem já declarou candidatura ou tem especulação política forte.
+      - Para senadores: inclua quem disputa reeleição e novos candidatos.
+      - Para deputados: inclua os mais votados nas eleições anteriores e pré-candidatos com visibilidade.
+      - successProbability: porcentagem de 0-100 indicando viabilidade eleitoral estimada.
+      - mencoes: porcentagem de 0-100 indicando share de menções no estado (deve somar próximo de 100 para o grupo).
+      
+      Retorne APENAS um JSON válido com esta estrutura exata:
       {
         "estado": "${estado}",
-        "analiseCenario": "Breve resumo do cenário",
+        "analiseCenario": "Breve resumo objetivo do cenário político do estado para 2026 (2-3 frases)",
         "hierarquia": {
-          "presidente": [{"name": "Nome", "party": "Sigla", "successProbability": number, "mencoes": number, "notes": "Breve nota"}],
-          "governadores": [{"name": "Nome", "party": "Sigla", "successProbability": number, "mencoes": number, "notes": "Breve nota"}],
-          "senadores": [{"name": "Nome", "party": "Sigla", "successProbability": number, "mencoes": number, "notes": "Breve nota"}],
-          "deputadosFederais": [{"name": "Nome", "party": "Sigla", "successProbability": number, "mencoes": number}],
-          "deputadosEstaduais": [{"name": "Nome", "party": "Sigla", "successProbability": number, "mencoes": number}]
+          "presidente": [{"name": "Nome Completo", "party": "Sigla", "successProbability": number, "mencoes": number, "notes": "Breve nota estratégica"}],
+          "governadores": [{"name": "Nome Completo", "party": "Sigla", "successProbability": number, "mencoes": number, "notes": "Breve nota estratégica"}],
+          "senadores": [{"name": "Nome Completo", "party": "Sigla", "successProbability": number, "mencoes": number, "notes": "Breve nota estratégica"}],
+          "deputadosFederais": [{"name": "Nome Completo", "party": "Sigla", "successProbability": number, "mencoes": number}],
+          "deputadosEstaduais": [{"name": "Nome Completo", "party": "Sigla", "successProbability": number, "mencoes": number}]
         }
       }`;
 
-      const rawData = await IAService.askIA(prompt, 0.3);
+      const rawData = await IAService.askIA(prompt, 0.2);
       const data = IAService.limparEParsearJSON(rawData);
       
       // Garante estrutura mínima para evitar crash no frontend
