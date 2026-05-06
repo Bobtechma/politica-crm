@@ -1,0 +1,30 @@
+model Doador {
+  id                 String   @id @default(uuid())
+  nome               String
+  email              String?
+  cpf                String?  @unique
+  whatsapp           String?
+  valorAcumulado     Float    @default(0)
+  classificacao      String   @default("Bronze") // Bronze, Silver, Gold, Platinum
+  status             String   @default("Ativo")
+  intencaoDoacao     String?  // Altamente Provável, Provável, Improvável
+  ultimaDoacao       DateTime?
+  contribuicoes      Contribuicao[]
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@map("doadores")
+}
+
+model Contribuicao {
+  id             String   @id @default(uuid())
+  valor          Float
+  data           DateTime @default(now())
+  metodo         String   // PIX, Cartão, Boleto, Dinheiro
+  status         String   @default("Confirmado")
+  doadorId       String
+  doador         Doador   @relation(fields: [doadorId], references: [id])
+  observacoes    String?
+
+  @@map("contribuicoes")
+}

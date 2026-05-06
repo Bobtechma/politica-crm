@@ -1,0 +1,289 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 216 60% 18%;
+    --card: 0 0% 100%;
+    --card-foreground: 216 60% 18%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 216 60% 18%;
+    --primary: 212 100% 34%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 215 78% 47%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 216 40% 96%;
+    --muted-foreground: 216 30% 45%;
+    --accent: 212 100% 34%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 216 30% 90%;
+    --input: 216 30% 90%;
+    --ring: 212 100% 34%;
+
+    --sovereign-primary: 212 100% 34%;
+    --sovereign-navy: 216 100% 18%;
+    --sovereign-bg: 0 0% 100%;
+    --sovereign-surface: 216 40% 98%;
+    --sovereign-card: 0 0% 100%;
+    --sovereign-text: 216 60% 18%;
+    --sovereign-text-muted: 216 30% 45%;
+    --sovereign-accent: 212 100% 34%;
+    --sovereign-light: 212 100% 67%;
+    --radius-editorial: 1.25rem;
+    --radius: 0.75rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply backdrop-blur-xl bg-white/40 border border-[#0056A3]/10;
+  }
+  
+  .glass-card {
+    @apply backdrop-blur-md bg-white/60 border border-[#0056A3]/20 shadow-lg;
+  }
+  
+  .gradient-text {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-[#0056A3] to-[#42A5F5];
+  }
+  
+  .gradient-border {
+    @apply border border-[hsl(var(--sovereign-primary))]/20;
+  }
+  
+  .glow {
+    box-shadow: 0 0 40px -10px rgba(0, 86, 163, 0.2);
+  }
+  
+  .glow-sm {
+    box-shadow: 0 0 20px -5px rgba(0, 86, 163, 0.1);
+  }
+  
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+  
+  .animate-glow {
+    animation: glow 2s ease-in-out infinite alternate;
+  }
+  
+  .animate-shimmer {
+    background: linear-gradient(90deg, transparent, rgba(0, 86, 163, 0.05), transparent);
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite;
+  }
+
+  .animate-pulse-slow {
+    animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .animate-bounce-slow {
+    animation: bounce 2s infinite;
+  }
+
+  .editorial-card {
+    @apply bg-white p-6 relative overflow-hidden transition-all duration-500 border border-[#0056A3]/10;
+    transition-property: transform, border-color, box-shadow;
+    border-radius: var(--radius-editorial);
+    box-shadow: 0 4px 20px rgba(0, 43, 92, 0.08);
+  }
+
+  .editorial-card::before {
+    content: "";
+    @apply absolute inset-0 bg-gradient-to-br from-[#0056A3]/5 to-transparent pointer-events-none;
+  }
+
+  .editorial-card:hover {
+    @apply border-[#0056A3]/30 -translate-y-1;
+    box-shadow: 0 12px 32px rgba(0, 43, 92, 0.12);
+  }
+
+  .editorial-grid {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+
+  .editorial-header {
+    @apply text-[#002B5C] font-bold tracking-tight;
+  }
+
+  .no-border {
+    border: none !important;
+  }
+}
+
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 20px -5px rgba(0, 86, 163, 0.1); }
+  to { box-shadow: 0 0 30px -5px rgba(0, 86, 163, 0.2); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(-5%); }
+  50% { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-delay: -1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    background-attachment: initial !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
+
+.secure-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: hsl(var(--primary) / 0.6);
+}
+
+.secure-indicator::before {
+  content: "🔒";
+  filter: grayscale(1) opacity(0.5);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #0056A3;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #42A5F5;
+}
+
+/* Button hover effects */
+.btn-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px -10px rgba(0, 86, 163, 0.4);
+}
+
+.btn-active:active {
+  transform: translateY(0);
+}
+
+/* Card hover animations */
+.card-hover {
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0, 86, 163, 0.3);
+  box-shadow: 0 20px 40px -15px rgba(0, 86, 163, 0.2);
+}
+
+/* Page transitions */
+.page-enter {
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Loading skeleton */
+.skeleton {
+  background: linear-gradient(90deg, 
+    rgba(0, 86, 163, 0.05) 25%, 
+    rgba(66, 165, 245, 0.1) 50%, 
+    rgba(0, 86, 163, 0.05) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* Leaflet map styles */
+.leaflet-container {
+  background: #f8fafc;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.leaflet-popup-content-wrapper {
+  background: white;
+  color: #002B5C;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 86, 163, 0.1);
+}
+
+.leaflet-popup-tip {
+  background: white;
+}
+
+.leaflet-popup-content {
+  margin: 12px 16px;
+}
+
+.leaflet-control-zoom {
+  border: 1px solid rgba(0, 86, 163, 0.2) !important;
+}
+
+.leaflet-control-zoom a {
+  background: white !important;
+  color: #0056A3 !important;
+  border-color: rgba(0, 86, 163, 0.2) !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background: #f1f5f9 !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(255,255,255,0.9) !important;
+  color: #002B5C !important;
+}
+
+.leaflet-control-attribution a {
+  color: #0056A3 !important;
+}

@@ -1,0 +1,9 @@
+# Ignore root node_modules and other build artifacts
+node_modules
+.git
+.env
+.env.*
+frontend/.env
+backend/.env
+
+# Keep api/, backend/src/, backend/dist/, frontend/dist/

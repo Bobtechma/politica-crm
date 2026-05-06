@@ -1,4 +1,4 @@
-import { Calendar, ArrowUpRight, ArrowDownRight, Users, TrendingUp, Search, Activity, Target, Shield, Map, DollarSign, Brain, Sparkles, Presentation } from 'lucide-react'
+import { Calendar, ArrowUpRight, ArrowDownRight, Users, TrendingUp, Search, Activity, Target, Shield, Map, DollarSign, Brain, Sparkles, Presentation, Instagram, Heart, MessageCircle, Eye, BarChart2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api } from '@/services/api'
 import { useNavigate } from 'react-router-dom'
@@ -42,6 +42,19 @@ interface Candidate {
   successProbability: number
   mencoes: number
   digitalImpact: number
+}
+
+interface InstagramMetrics {
+  connected: boolean
+  username?: string
+  profilePicture?: string
+  metrics?: {
+    followers: number
+    postsLast30Days: number
+    totalEngagements: number
+    matchedEngagements: number
+    engagementRate: number
+  }
 }
 
 interface SocialMetrics {
@@ -216,6 +229,7 @@ export function DashboardPage() {
   const [regionalData, setRegionalData] = useState<RegionalData | null>(null)
   const [eleitorStats, setEleitorStats] = useState<EleitorStats | null>(null)
   const [heatmapData, setHeatmapData] = useState<HeatData[]>([])
+  const [instagramMetrics, setInstagramMetrics] = useState<InstagramMetrics | null>(null)
   const [loadingRegional, setLoadingRegional] = useState(false)
 
   const [loading, setLoading] = useState(true)
@@ -252,7 +266,8 @@ export function DashboardPage() {
         temasRes, 
         doadoresRes, 
         eleitoresStatsRes, 
-        heatmapDataRes
+        heatmapDataRes,
+        instagramMetricsRes
       ] = await Promise.all([
         fetchWithCatch(api.get<{ items: any[]; total: number }>('/apoiadores?page=1&limit=1')),
         fetchWithCatch(api.get<{ items: RecentItem[]; total: number }>('/demandas?page=1&limit=10')),
@@ -262,7 +277,8 @@ export function DashboardPage() {
         fetchWithCatch(api.get<string[]>('/analise/temas')),
         fetchWithCatch(api.get<{ totalArrecadado: number }>('/doadores/stats')),
         fetchWithCatch(api.get<EleitorStats>('/eleitores/dashboard/estatisticas')),
-        fetchWithCatch(api.get<HeatData[]>('/eleitores/heatmap'))
+        fetchWithCatch(api.get<HeatData[]>('/eleitores/heatmap')),
+        fetchWithCatch(api.get<any>('/instagram/metrics'))
       ])
 
       const demandasData = demandasRes?.data?.items || []
@@ -297,6 +313,10 @@ export function DashboardPage() {
 
       if (heatmapDataRes?.success && heatmapDataRes.data) {
         setHeatmapData(heatmapDataRes.data)
+      }
+
+      if (instagramMetricsRes?.success && instagramMetricsRes.data) {
+        setInstagramMetrics(instagramMetricsRes.data)
       }
     } catch (error) {
       console.error('Erro crítico ao carregar dashboard:', error)
@@ -514,6 +534,75 @@ export function DashboardPage() {
                   )}
                 </button>
               </div>
+
+              {/* Instagram Monitoring Section */}
+              {instagramMetrics?.connected && (
+                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden border-t-4 border-t-pink-500">
+                  <div className="px-8 py-6 flex items-center justify-between bg-gradient-to-r from-pink-50/50 to-orange-50/50">
+                    <div className="flex items-center gap-4">
+                      <div className="relative">
+                        <img 
+                          src={instagramMetrics.profilePicture || "https://images.unsplash.com/photo-1611262588024-d12430b98920?w=100&h=100&fit=crop"} 
+                          alt={instagramMetrics.username}
+                          className="w-12 h-12 rounded-full border-2 border-white shadow-md object-cover"
+                        />
+                        <div className="absolute -bottom-1 -right-1 bg-gradient-to-tr from-[#f09433] via-[#e6683c] to-[#bc1888] p-1 rounded-full text-white">
+                          <Instagram className="w-2.5 h-2.5" />
+                        </div>
+                      </div>
+                      <div>
+                        <h3 className="text-xl font-black text-[#002B5C] flex items-center gap-2">
+                          @{instagramMetrics.username}
+                        </h3>
+                        <p className="text-xs text-slate-500 font-medium mt-0.5">Métricas em tempo real da conta oficial</p>
+                      </div>
+                    </div>
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      className="text-pink-600 hover:text-pink-700 hover:bg-pink-50 font-black text-[10px] uppercase tracking-widest"
+                      onClick={() => navigate('/instagram')}
+                    >
+                      Ver Detalhes
+                    </Button>
+                  </div>
+                  
+                  <div className="p-8 grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100 flex flex-col items-center justify-center text-center">
+                      <Users className="w-5 h-5 text-pink-500 mb-2" />
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">Seguidores</p>
+                      <p className="text-2xl font-black text-[#002B5C]">
+                        {instagramMetrics.metrics?.followers.toLocaleString() || 0}
+                      </p>
+                    </div>
+                    
+                    <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100 flex flex-col items-center justify-center text-center">
+                      <BarChart2 className="w-5 h-5 text-orange-500 mb-2" />
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">Taxa de Engajamento</p>
+                      <p className="text-2xl font-black text-[#002B5C]">
+                        {instagramMetrics.metrics?.engagementRate || 0}%
+                      </p>
+                    </div>
+
+                    <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100 flex flex-col items-center justify-center text-center">
+                      <Heart className="w-5 h-5 text-red-500 mb-2" />
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">Interações (30d)</p>
+                      <p className="text-2xl font-black text-[#002B5C]">
+                        {instagramMetrics.metrics?.totalEngagements.toLocaleString() || 0}
+                      </p>
+                    </div>
+
+                    <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100 flex flex-col items-center justify-center text-center">
+                      <Users className="w-5 h-5 text-indigo-500 mb-2" />
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">Engajamento Base</p>
+                      <p className="text-2xl font-black text-[#002B5C]">
+                        {instagramMetrics.metrics?.matchedEngagements.toLocaleString() || 0}
+                      </p>
+                      <p className="text-[9px] font-bold text-slate-400 mt-1">Lideranças/Eleitores</p>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* High Level Metrics Row */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

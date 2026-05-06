@@ -1,0 +1,8 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../api-build",
+    "rootDir": ".."
+  },
+  "include": ["index.ts", "../backend/src/**/*"]
+}

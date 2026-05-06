@@ -1,0 +1,14 @@
+node_modules/
+dist/
+backend/dist/
+.env
+.env.local
+*.log
+.DS_Store
+coverage/
+.vscode/
+.idea/
+uploads/
+frontend/dist/
+.vercel
+.env*.local
