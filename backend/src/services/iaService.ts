@@ -1,7 +1,36 @@
-import axios from 'axios';
 import dotenv from 'dotenv';
+import { z } from 'zod';
+import { aiOrchestrator, AIResponse } from './aiOrchestrator.js';
+import { logger } from '../utils/logger.js';
 
 dotenv.config();
+
+const PatrimonioExtracaoSchema = z.object({
+  ano_referencia: z.number().nullable().optional(),
+  total_declarado_oficial: z.number().optional(),
+  bens: z.array(z.object({
+    tipo: z.string(),
+    valor: z.number(),
+    descricao: z.string().optional(),
+    ano: z.number().nullable().optional()
+  })).optional()
+});
+
+const DossieSinteseSchema = z.object({
+  analise: z.string().optional(),
+  resumo: z.string().optional(),
+  texto: z.string().optional()
+}).passthrough();
+
+const PropostaItemSchema = z.object({
+  titulo: z.string(),
+  descricao: z.string(),
+  impacto: z.string()
+});
+
+const PropostasArraySchema = z.array(PropostaItemSchema);
+
+const TemasArraySchema = z.array(z.string());
 
 export class IAService {
   static async gerarResumoDossie(politico: string, dados: any) {
@@ -45,19 +74,19 @@ Você atuará como um pesquisador político sênior, imparcial e especialista em
 `;
 
     try {
-      const text = await this.askIA(prompt, 0.7);
-      if (text) return text;
+      const result = await aiOrchestrator.ask(prompt, 0.7);
+      if (result.success && result.data) {
+        return result.data;
+      }
     } catch (error: any) {
-      console.error('Erro em gerarResumoDossie:', error.message);
-      return `Erro: Sistema de IA em manutenção. Detalhes: ${error.message}. Verifique as chaves de API.`;
+      logger.error('Erro em gerarResumoDossie', { error: error.message });
     }
 
-    return "Erro: Sistema de IA em manutenção. Nenhuma IA disponível no momento.";
+    return 'Erro: Sistema de IA em manutenção. Nenhuma IA disponível no momento.';
   }
 
   static async traduzirEProcessarNoticias(noticias: any[]) {
-    try {
-      const prompt = `Você é um tradutor e analista. Traduza e formate a seguinte lista de notícias para Português-BR.
+    const prompt = `Você é um tradutor e analista. Traduza e formate a seguinte lista de notícias para Português-BR.
       Para cada notícia, mantenha o significado mas torne o título e o resumo claros e profissionais.
       Classifique também se a notícia é "Positiva" ou "Negativa" para a imagem do político.
       
@@ -70,11 +99,25 @@ Você atuará como um pesquisador político sênior, imparcial e especialista em
       4. O JSON deve conter APENAS: [{"title": "...", "snippet": "...", "isPositive": true/false}]
       5. "isPositive" deve ser true se for favorável à imagem pública, false se for crítica ou denúncia.`;
 
-      const text = await this.askIA(prompt);
-      return this.limparEParsearJSON(text) || noticias.map(n => ({ ...n, isPositive: true }));
-    } catch (e) {
-      return noticias.map(n => ({ ...n, isPositive: true }));
+    try {
+      const schema = z.array(z.object({
+        title: z.string(),
+        snippet: z.string(),
+        isPositive: z.boolean()
+      })) as unknown as z.ZodType<Array<{ title: string; snippet: string; isPositive: boolean }>>;
+
+      const result = await aiOrchestrator.askStructured<Array<{ title: string; snippet: string; isPositive: boolean }>>(
+        prompt, schema, 0.1
+      );
+
+      if (result.success && result.data) {
+        return result.data;
+      }
+    } catch (error: any) {
+      logger.warn('IA tradução de notícias falhou (usando fallback)', { error: error.message });
     }
+
+    return noticias.map((n: any) => ({ ...n, isPositive: true }));
   }
 
   static async gerarPropostas(contexto: string) {
@@ -82,55 +125,19 @@ Você atuará como um pesquisador político sênior, imparcial e especialista em
     Retorne APENAS um array JSON: [{"titulo": "...", "descricao": "...", "impacto": "..."}]`;
 
     try {
-      const text = await this.askIA(prompt);
-      return this.limparEParsearJSON(text) || [];
-    } catch (error: any) {
-      console.warn('IA Propostas falhou (usando fallback vazio):', error.message);
-      return [];
-    }
-  }
-
-  /**
-   * Método para chamar a IA Mistral
-   */
-  public static async askIA(prompt: string, temperature: number = 0.1): Promise<string> {
-    if (!process.env.MISTRAL_API_KEY) {
-      throw new Error("MISTRAL_API_KEY não configurada no ambiente.");
-    }
-
-    try {
-      console.log(`Tentando Mistral (mistral-small-latest) com temperatura ${temperature}...`);
-      const response = await axios.post(
-        'https://api.mistral.ai/v1/chat/completions',
-        {
-          model: 'mistral-small-latest',
-          messages: [{ role: 'user', content: prompt }],
-          temperature: temperature
-        },
-        {
-          headers: { 
-            'Authorization': `Bearer ${process.env.MISTRAL_API_KEY}`,
-            'Content-Type': 'application/json'
-          },
-          timeout: 60000
-        }
+      const result = await aiOrchestrator.askStructured<Array<{ titulo: string; descricao: string; impacto: string }>>(
+        prompt, PropostasArraySchema as unknown as z.ZodType<Array<{ titulo: string; descricao: string; impacto: string }>>, 0.1
       );
-      const text = response.data.choices[0].message.content;
-      if (text) {
-        console.log('Mistral respondeu com sucesso.');
-        return text;
+
+      if (result.success && result.data) {
+        return result.data;
       }
-      throw new Error("Resposta vazia da API Mistral");
     } catch (error: any) {
-      const status = error.response?.status;
-      const data = error.response?.data;
-      const errorMsg = data ? JSON.stringify(data) : error.message;
-      console.error(`Mistral falhou (askIA) - Status: ${status}`, errorMsg);
-      throw new Error(`[Mistral AI Error] Status ${status || 'unknown'}: ${errorMsg}`);
+      logger.warn('IA Propostas falhou (usando fallback vazio)', { error: error.message });
     }
+
+    return [];
   }
-
-
 
   static async gerarPropostasCidade(cidade: string, estado: string, resultados: any[]) {
     const contextoReal = resultados.map(r => `- ${r.title}: ${r.content || r.snippet}`).join('\n');
@@ -162,8 +169,20 @@ Retorne APENAS um array JSON no formato:
 ]
 `;
 
-    const text = await this.askIA(prompt, 0.5);
-    return this.limparEParsearJSON(text) || [];
+    try {
+      const result = await aiOrchestrator.askStructured<Array<{ titulo: string; descricao: string; impacto: string }>>(
+        prompt, PropostasArraySchema as unknown as z.ZodType<Array<{ titulo: string; descricao: string; impacto: string }>>, 0.5
+      );
+
+      if (result.success && result.data) {
+        return result.data;
+      }
+    } catch (error: any) {
+      logger.error('IAService falhou ao gerar propostas cidade', { error: error.message });
+      throw new Error('O serviço de Inteligência Artificial falhou ou está em manutenção.');
+    }
+
+    return [];
   }
 
   static async analisarSentimento(texto: string): Promise<'Apoiador' | 'Indeciso' | 'Opositor'> {
@@ -172,55 +191,101 @@ Retorne APENAS um array JSON no formato:
       Classifique em uma destas três categorias: "Apoiador", "Indeciso" ou "Opositor".
       Retorne APENAS a palavra da categoria escolhida.`;
 
-      const result = await this.askIA(prompt);
-      const cleanResult = result.trim().replace(/[^\w]/g, '');
+      const result = await aiOrchestrator.ask(prompt, 0.1);
       
-      if (cleanResult.includes('Apoiador')) return 'Apoiador';
-      if (cleanResult.includes('Opositor')) return 'Opositor';
-      return 'Indeciso';
+      if (result.success && result.data) {
+        const cleanResult = result.data.trim().replace(/[^\w]/g, '');
+        
+        if (cleanResult.includes('Apoiador')) return 'Apoiador';
+        if (cleanResult.includes('Opositor')) return 'Opositor';
+        return 'Indeciso';
+      }
     } catch (error) {
-      console.error('Erro ao analisar sentimento:', error);
-      return 'Indeciso';
+      logger.error('Erro ao analisar sentimento', { error });
     }
+
+    return 'Indeciso';
   }
 
-  public static limparEParsearJSON(text: string) {
-    try {
-      let jsonStr = text.trim();
-      
-      if (jsonStr.includes('```')) {
-        const match = jsonStr.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
-        if (match) {
-          jsonStr = match[1];
-        }
-      }
+  static async extrairPatrimonioDeBusca(nome: string, resultados: any[], answer?: string) {
+    let context = resultados.map((r, i) => `[Fonte ${i+1}]: ${r.title}\nURL: ${r.url}\nConteúdo: ${r.content || r.snippet}`).join('\n\n');
 
-      const firstBracket = jsonStr.indexOf('[');
-      const lastBracket = jsonStr.lastIndexOf(']');
-      const firstBrace = jsonStr.indexOf('{');
-      const lastBrace = jsonStr.lastIndexOf('}');
-
-      let finalJson = '';
-      
-      if (firstBracket !== -1 && lastBracket !== -1 && (firstBrace === -1 || firstBracket < firstBrace)) {
-        finalJson = jsonStr.substring(firstBracket, lastBracket + 1);
-      } else if (firstBrace !== -1 && lastBrace !== -1) {
-        finalJson = jsonStr.substring(firstBrace, lastBrace + 1);
-      } else {
-        finalJson = jsonStr;
-      }
-
-      return JSON.parse(finalJson);
-    } catch (e) {
-      console.error('Falha ao parsear JSON da IA. Texto bruto:', text);
-      try {
-        const sanitized = text.replace(/\n/g, ' ').replace(/\r/g, ' ').trim();
-        const match = sanitized.match(/\[.*\]/) || sanitized.match(/\{.*\}/);
-        if (match) return JSON.parse(match[0]);
-      } catch (innerError) {
-        console.error('Falha definitiva no parse JSON:', innerError);
-      }
-      return null;
+    if (answer) {
+      context = `[Resumo Inteligente]: ${answer}\n\n${context}`;
     }
+
+    const prompt = `Você é um analista sênior de transparência pública especializado em dados do TSE (Tribunal Superior Eleitoral) e DivulgaCandContas.
+    Sua missão é extrair com precisão a declaração de bens do político "${nome}" a partir dos dados de busca abaixo:
+    
+    ${context.substring(0, 16000)}
+    
+    TAREFA:
+    Extraia a lista detalhada de bens declarados e o valor total oficial informado na fonte.
+    
+    SISTEMA DE ANOS E ESTABILIDADE:
+    1. Busque dados de 2026, 2024 ou o ano mais recente.
+    2. Identifique claramente de qual ano é a declaração. PRIORIZE o ano mais recente.
+    3. Se encontrar dados de anos diferentes, NÃO misture valores. Escolha o bloco de dados mais recente e completo.
+    
+    REGRAS DE EXTRAÇÃO PARA EVITAR DUPLICIDADE E FLUTUAÇÃO:
+    1. Se houver uma lista detalhada, extraia todos os itens. 
+    2. Identifique se a fonte menciona um "Total" ou "Soma dos Bens". 
+    3. NÃO inclua o valor total dentro do array de itens individuais para evitar contagem dupla.
+    4. O campo "tipo" deve ser curto (ex: "Casa", "Veículo", "Ações").
+    5. O campo "descricao" DEVE conter o ano da declaração (ex: "Casa em SP - Ano: 2024").
+    
+    REGRAS DE FORMATO:
+    Retorne EXCLUSIVAMENTE um objeto JSON com esta estrutura:
+    {
+      "ano_referencia": 2024,
+      "total_declarado_oficial": 1500000.50,
+      "bens": [
+        {"tipo": "Tipo do Bem", "valor": 0.0, "descricao": "Descrição detalhada", "ano": 2024}
+      ]
+    }
+    
+    Observação: Se o "total_declarado_oficial" não estiver explícito no texto, calcule a soma dos "bens" e coloque no campo.
+    Se não houver dados, retorne {"ano_referencia": null, "total_declarado_oficial": 0, "bens": []}.`;
+
+    try {
+      const result = await aiOrchestrator.askStructured(prompt, PatrimonioExtracaoSchema, 0.1);
+
+      if (result.success && result.data) {
+        const parsed = result.data;
+        const bens = Array.isArray(parsed.bens) ? parsed.bens : [];
+
+        const totalOficial = parseFloat(String(parsed.total_declarado_oficial || 0));
+        if (totalOficial > 0) {
+          const hasTotal = bens.some((b: any) =>
+            b.tipo.toLowerCase().includes('total') ||
+            (b.descricao && b.descricao.toLowerCase().includes('total'))
+          );
+          if (!hasTotal) {
+            bens.push({
+              tipo: "Patrimônio Total Oficial",
+              valor: totalOficial,
+              descricao: `Valor total declarado em ${parsed.ano_referencia || 'ano não identificado'}.`,
+              ano: parsed.ano_referencia
+            });
+          }
+        }
+
+        return bens;
+      }
+    } catch (error: any) {
+      logger.error('Erro na extração de patrimônio via IA', { error: error.message });
+    }
+
+    return [];
+  }
+
+  static async askIA(prompt: string, temperature: number = 0.1): Promise<string> {
+    const result = await aiOrchestrator.ask(prompt, temperature);
+    
+    if (result.success && result.data) {
+      return aiOrchestrator.extractJson(result.data);
+    }
+
+    throw new Error(result.error || 'Falha ao consultar IA');
   }
 }

@@ -1,14 +1,14 @@
-import { Request, Response } from 'express';
+﻿import { Request, Response } from 'express';
 import axios from 'axios';
 import { Op } from 'sequelize';
-import InstagramAccount from '../models/InstagramAccount';
-import InstagramPost from '../models/InstagramPost';
-import InstagramEngagement from '../models/InstagramEngagement';
-import Apoiador from '../models/Apoiador';
+import InstagramAccount from '../models/InstagramAccount.js';
+import InstagramPost from '../models/InstagramPost.js';
+import InstagramEngagement from '../models/InstagramEngagement.js';
+import Apoiador from '../models/Apoiador.js';
 
 class InstagramController {
   /**
-   * Redireciona para o login da Meta para obter o código de autorização
+   * Redireciona para o login da Meta para obter o cÃ³digo de autorizaÃ§Ã£o
    */
   public async getAuthUrl(req: Request, res: Response): Promise<Response> {
     const appId = process.env.INSTAGRAM_APP_ID;
@@ -27,7 +27,7 @@ class InstagramController {
     const { code } = req.query;
 
     if (!code) {
-      return res.status(400).json({ error: 'Código de autorização não fornecido' });
+      return res.status(400).json({ error: 'CÃ³digo de autorizaÃ§Ã£o nÃ£o fornecido' });
     }
 
     try {
@@ -43,7 +43,7 @@ class InstagramController {
 
       const shortLivedToken = tokenResponse.data.access_token;
 
-      // 2. Trocar por Long-Lived Access Token (válido por 60 dias)
+      // 2. Trocar por Long-Lived Access Token (vÃ¡lido por 60 dias)
       const longLivedResponse = await axios.get('https://graph.facebook.com/v18.0/oauth/access_token', {
         params: {
           grant_type: 'fb_exchange_token',
@@ -55,11 +55,11 @@ class InstagramController {
 
       const longLivedToken = longLivedResponse.data.access_token;
 
-      // 3. Buscar as páginas do usuário para encontrar a conta do Instagram Business vinculada
+      // 3. Buscar as pÃ¡ginas do usuÃ¡rio para encontrar a conta do Instagram Business vinculada
       const pagesResponse = await axios.get(`https://graph.facebook.com/v18.0/me/accounts?access_token=${longLivedToken}`);
       
-      // Para fins de simplificação inicial, pegamos a primeira página que tiver uma conta IG vinculada
-      // Em uma versão PRO, o usuário escolheria a página em um modal no frontend
+      // Para fins de simplificaÃ§Ã£o inicial, pegamos a primeira pÃ¡gina que tiver uma conta IG vinculada
+      // Em uma versÃ£o PRO, o usuÃ¡rio escolheria a pÃ¡gina em um modal no frontend
       let igAccountId = null;
       let pageAccessToken = null;
       let pageName = '';
@@ -68,14 +68,14 @@ class InstagramController {
         const igResponse = await axios.get(`https://graph.facebook.com/v18.0/${page.id}?fields=instagram_business_account&access_token=${longLivedToken}`);
         if (igResponse.data.instagram_business_account) {
           igAccountId = igResponse.data.instagram_business_account.id;
-          pageAccessToken = page.access_token; // Token da página é necessário para algumas operações
+          pageAccessToken = page.access_token; // Token da pÃ¡gina Ã© necessÃ¡rio para algumas operaÃ§Ãµes
           pageName = page.name;
           break;
         }
       }
 
       if (!igAccountId) {
-        return res.status(404).json({ error: 'Nenhuma conta Instagram Business encontrada vinculada às suas páginas do Facebook.' });
+        return res.status(404).json({ error: 'Nenhuma conta Instagram Business encontrada vinculada Ã s suas pÃ¡ginas do Facebook.' });
       }
 
       // 4. Buscar detalhes da conta IG (username, profile_picture)
@@ -169,7 +169,7 @@ class InstagramController {
   }
 
   /**
-   * Retorna métricas resumidas para o Dashboard
+   * Retorna mÃ©tricas resumidas para o Dashboard
    */
   public async getMetrics(req: Request, res: Response): Promise<Response> {
     try {
@@ -191,7 +191,7 @@ class InstagramController {
         console.error('Erro ao buscar seguidores na Meta API:', err);
       }
 
-      // 2. Contar posts nos últimos 30 dias
+      // 2. Contar posts nos Ãºltimos 30 dias
       const postsCount = await InstagramPost.count({
         where: {
           status: 'published',
@@ -199,7 +199,7 @@ class InstagramController {
         }
       });
 
-      // 3. Métricas de engajamento
+      // 3. MÃ©tricas de engajamento
       const engagements = await InstagramEngagement.findAll({
         where: {
           createdAt: { [Op.gte]: thirtyDaysAgo }
@@ -209,7 +209,7 @@ class InstagramController {
       const totalEngagements = engagements.length;
       const matchedEngagements = engagements.filter(e => e.matchedType && e.matchedType !== 'desconhecido').length;
       
-      // 4. Calcular taxa de engajamento aproximada (interações / seguidores)
+      // 4. Calcular taxa de engajamento aproximada (interaÃ§Ãµes / seguidores)
       const engagementRate = followersCount > 0 ? (totalEngagements / followersCount) * 100 : 0;
 
       return res.json({
@@ -225,8 +225,8 @@ class InstagramController {
         }
       });
     } catch (error) {
-      console.error('Erro ao buscar métricas do Instagram:', error);
-      return res.status(500).json({ error: 'Erro ao buscar métricas' });
+      console.error('Erro ao buscar mÃ©tricas do Instagram:', error);
+      return res.status(500).json({ error: 'Erro ao buscar mÃ©tricas' });
     }
   }
 }

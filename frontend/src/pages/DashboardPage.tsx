@@ -516,7 +516,7 @@ export function DashboardPage() {
                           name: (candidates || [])[idx === 0 ? 1 : 0].name,
                           mencoes: (candidates || [])[idx === 0 ? 1 : 0].mencoes
                         } : undefined,
-                        notes: `Análise preditiva aponta crescimento de ${Math.abs(candidate?.sentiment || 0).toFixed(1)}% na base orgânica.`
+                        notes: candidate?.sentiment ? `Sentimento positivo estimado em ${Math.round((candidate.sentiment > 1 ? candidate.sentiment / 100 : candidate.sentiment) * 100)}% nas notícias e redes.` : 'Análise de menções em acompanhamento contínuo.'
                       }} 
                       size={idx === 0 ? 'lg' : 'md'} 
                     />

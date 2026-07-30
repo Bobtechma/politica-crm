@@ -1,7 +1,7 @@
-import { Request, Response } from 'express';
+﻿import { Request, Response } from 'express';
 import jwt, { SignOptions } from 'jsonwebtoken';
-import { Usuario, Role } from '../models';
-import { AuthRequest } from '../middleware/auth';
+import { Usuario, Role } from '../models/index.js';
+import { AuthRequest } from '../middleware/auth.js';
 
 export class AuthController {
   login = async (req: Request, res: Response): Promise<Response> => {
@@ -11,7 +11,7 @@ export class AuthController {
       if (!email || !senha) {
         return res.status(400).json({
           success: false,
-          error: 'Email e senha são obrigatórios',
+          error: 'Email e senha sÃ£o obrigatÃ³rios',
         });
       }
 
@@ -23,7 +23,7 @@ export class AuthController {
       if (!usuario) {
         return res.status(401).json({
           success: false,
-          error: 'Credenciais inválidas',
+          error: 'Credenciais invÃ¡lidas',
         });
       }
 
@@ -32,7 +32,7 @@ export class AuthController {
       if (!isValidPassword) {
         return res.status(401).json({
           success: false,
-          error: 'Credenciais inválidas',
+          error: 'Credenciais invÃ¡lidas',
         });
       }
 
@@ -97,7 +97,7 @@ export class AuthController {
       if (!usuario) {
         return res.status(401).json({
           success: false,
-          error: 'Não autenticado',
+          error: 'NÃ£o autenticado',
         });
       }
 
@@ -108,7 +108,7 @@ export class AuthController {
       if (!usuarioCompleto) {
         return res.status(404).json({
           success: false,
-          error: 'Usuário não encontrado',
+          error: 'UsuÃ¡rio nÃ£o encontrado',
         });
       }
 
@@ -147,7 +147,7 @@ export class AuthController {
       if (usuarioExistente) {
         return res.status(400).json({
           success: false,
-          error: 'Email já cadastrado',
+          error: 'Email jÃ¡ cadastrado',
         });
       }
 
@@ -167,7 +167,7 @@ export class AuthController {
           email: usuario.email,
           nomeCompleto: usuario.nomeCompleto,
         },
-        message: 'Usuário criado com sucesso',
+        message: 'UsuÃ¡rio criado com sucesso',
       });
     } catch (error: any) {
       return res.status(400).json({

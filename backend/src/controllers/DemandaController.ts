@@ -1,7 +1,7 @@
-import { Request, Response } from 'express';
-import { Demanda, Usuario, Op, fn, col, literal } from '../models';
-import { criarNotificacao } from '../utils/notifications';
-import { exportService } from '../services/exportService';
+﻿import { Request, Response } from 'express';
+import { Demanda, Usuario, Op, fn, col, literal } from '../models/index.js';
+import { criarNotificacao } from '../utils/notifications.js';
+import { exportService } from '../services/exportService.js';
 
 export class DemandaController {
   async criar(req: Request, res: Response): Promise<Response> {
@@ -60,7 +60,7 @@ export class DemandaController {
       if (status && status !== 'ALL') {
         where.status = status;
       } else {
-        // Exclue rejeitadas por padrão na listagem geral
+        // Exclue rejeitadas por padrÃ£o na listagem geral
         where.status = { [Op.ne]: 'REJEITADA' };
       }
 
@@ -117,7 +117,7 @@ export class DemandaController {
       if (!demanda) {
         return res.status(404).json({
           success: false,
-          error: 'Demanda não encontrada',
+          error: 'Demanda nÃ£o encontrada',
         });
       }
 
@@ -140,7 +140,7 @@ export class DemandaController {
       if (!demanda) {
         return res.status(404).json({
           success: false,
-          error: 'Demanda não encontrada',
+          error: 'Demanda nÃ£o encontrada',
         });
       }
 
@@ -183,7 +183,7 @@ export class DemandaController {
       if (!demanda) {
         return res.status(404).json({
           success: false,
-          error: 'Demanda não encontrada',
+          error: 'Demanda nÃ£o encontrada',
         });
       }
 
@@ -221,7 +221,7 @@ export class DemandaController {
       if (!demanda) {
         return res.status(404).json({
           success: false,
-          error: 'Demanda não encontrada',
+          error: 'Demanda nÃ£o encontrada',
         });
       }
 
@@ -290,7 +290,7 @@ export class DemandaController {
       if (!lat || !lng) {
         return res.status(400).json({
           success: false,
-          error: 'Latitude e Longitude são obrigatórios',
+          error: 'Latitude e Longitude sÃ£o obrigatÃ³rios',
         });
       }
 
@@ -336,14 +336,14 @@ export class DemandaController {
       });
 
       const columns = [
-        { header: 'Título', key: 'titulo', width: 30 },
+        { header: 'TÃ­tulo', key: 'titulo', width: 30 },
         { header: 'Categoria', key: 'categoria', width: 20 },
         { header: 'Status', key: 'status', width: 15 },
         { header: 'Prioridade', key: 'prioridade', width: 15 }
       ];
 
       if (format === 'pdf') {
-        const buffer = await exportService.generatePdf(demandas, columns, 'Relatório de Demandas');
+        const buffer = await exportService.generatePdf(demandas, columns, 'RelatÃ³rio de Demandas');
         res.setHeader('Content-Type', 'application/pdf');
         res.setHeader('Content-Disposition', 'attachment; filename=demandas.pdf');
         return res.send(buffer);

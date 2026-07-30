@@ -1,7 +1,7 @@
-import { DataTypes, Model, Optional } from 'sequelize';
-import sequelize from '../config/database';
+﻿import { DataTypes, Model, Optional } from 'sequelize';
+import sequelize from '../config/database.js';
 import bcrypt from 'bcryptjs';
-import Role from './Role';
+import Role from './Role.js';
 
 interface UsuarioAttributes {
   id: string;

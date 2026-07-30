@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { api } from '../services/api';
 
 interface TrendMetric {
@@ -14,13 +14,24 @@ export const useDigitalPulse = (candidateNames: string[], interval = 5000) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
   const fetchPulses = useCallback(async () => {
     if (candidateNames.length === 0) return;
 
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     try {
       const names = candidateNames.join(',');
-      const response = await api.get<{ data: TrendMetric[] }>(`/trends/pulse?candidates=${encodeURIComponent(names)}`);
-      
+      const response = await api.get<{ data: TrendMetric[] }>(`/trends/pulse?candidates=${encodeURIComponent(names)}`, {
+        signal: controller.signal
+      });
+
       if (response.success && response.data) {
         const newPulses: Record<string, TrendMetric> = {};
         response.data.data.forEach((p) => {
@@ -31,7 +42,8 @@ export const useDigitalPulse = (candidateNames: string[], interval = 5000) => {
       } else {
         throw new Error('API Response Unsuccessful');
       }
-    } catch (err) {
+    } catch (err: any) {
+      if (err.name === 'AbortError') return;
       console.error('Erro ao buscar pulsos digitais:', err);
       setError('Não foi possível carregar os dados reais de monitoramento.');
     } finally {
@@ -41,9 +53,21 @@ export const useDigitalPulse = (candidateNames: string[], interval = 5000) => {
 
   useEffect(() => {
     fetchPulses();
-    const timer = setInterval(fetchPulses, interval);
-    return () => clearInterval(timer);
+    intervalRef.current = setInterval(fetchPulses, interval);
+
+    return () => {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
   }, [fetchPulses, interval]);
 
-  return { pulses, loading, error };
+  const refetch = useCallback(() => {
+    fetchPulses();
+  }, [fetchPulses]);
+
+  return { pulses, loading, error, refetch };
 };

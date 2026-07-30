@@ -1,9 +1,9 @@
-import { Router } from 'express';
-import RegiaoController from '../controllers/RegiaoController';
-import { authenticate } from '../middleware/auth';
-import { authorize } from '../middleware/rbac';
-import { validate } from '../middleware/validation';
-import { regiaoSchema } from '../validators/schemas';
+﻿import { Router } from 'express';
+import RegiaoController from '../controllers/RegiaoController.js';
+import { authenticate } from '../middleware/auth.js';
+import { authorize } from '../middleware/rbac.js';
+import { validate } from '../middleware/validation.js';
+import { regiaoSchema } from '../validators/schemas.js';
 
 const router = Router();
 

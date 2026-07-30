@@ -1,7 +1,7 @@
-import { Router } from 'express';
-import { ConfigController } from '../controllers/ConfigController';
-import { authenticate } from '../middleware/auth';
-import { requireRole } from '../middleware/rbac';
+﻿import { Router } from 'express';
+import { ConfigController } from '../controllers/ConfigController.js';
+import { authenticate } from '../middleware/auth.js';
+import { requireRole } from '../middleware/rbac.js';
 
 const router = Router();
 

@@ -1,7 +1,7 @@
-import { Request, Response } from 'express';
-import { AuditLog, Usuario, Role } from '../models';
+﻿import { Request, Response } from 'express';
+import { AuditLog, Usuario, Role } from '../models/index.js';
 import bcrypt from 'bcryptjs';
-import { logger } from '../utils/logger';
+import { logger } from '../utils/logger.js';
 
 export class ConfigController {
   
@@ -36,12 +36,12 @@ export class ConfigController {
       const { nome, descricao, permissoes } = req.body;
 
       if (!nome) {
-        return res.status(400).json({ success: false, error: 'Nome é obrigatório' });
+        return res.status(400).json({ success: false, error: 'Nome Ã© obrigatÃ³rio' });
       }
 
       const existing = await Role.findOne({ where: { nome } });
       if (existing) {
-        return res.status(400).json({ success: false, error: 'Cargo já existe' });
+        return res.status(400).json({ success: false, error: 'Cargo jÃ¡ existe' });
       }
 
       const role = await Role.create({
@@ -64,7 +64,7 @@ export class ConfigController {
 
       const role = await Role.findByPk(id);
       if (!role) {
-        return res.status(404).json({ success: false, error: 'Cargo não encontrado' });
+        return res.status(404).json({ success: false, error: 'Cargo nÃ£o encontrado' });
       }
 
       await role.update({
@@ -89,8 +89,8 @@ export class ConfigController {
       });
       return res.status(200).json({ success: true, data: usuarios });
     } catch (error: any) {
-      logger.error('Erro ao listar usuários', { error: error.message });
-      return res.status(500).json({ success: false, error: 'Erro ao listar usuários' });
+      logger.error('Erro ao listar usuÃ¡rios', { error: error.message });
+      return res.status(500).json({ success: false, error: 'Erro ao listar usuÃ¡rios' });
     }
   }
 
@@ -103,13 +103,13 @@ export class ConfigController {
       });
 
       if (!usuario) {
-        return res.status(404).json({ success: false, error: 'Usuário não encontrado' });
+        return res.status(404).json({ success: false, error: 'UsuÃ¡rio nÃ£o encontrado' });
       }
 
       return res.status(200).json({ success: true, data: usuario });
     } catch (error: any) {
-      logger.error('Erro ao buscar usuário', { error: error.message });
-      return res.status(500).json({ success: false, error: 'Erro ao buscar usuário' });
+      logger.error('Erro ao buscar usuÃ¡rio', { error: error.message });
+      return res.status(500).json({ success: false, error: 'Erro ao buscar usuÃ¡rio' });
     }
   }
 
@@ -120,13 +120,13 @@ export class ConfigController {
 
       const usuario = await Usuario.findByPk(id);
       if (!usuario) {
-        return res.status(404).json({ success: false, error: 'Usuário não encontrado' });
+        return res.status(404).json({ success: false, error: 'UsuÃ¡rio nÃ£o encontrado' });
       }
 
       if (roleId) {
         const role = await Role.findByPk(roleId);
         if (!role) {
-          return res.status(400).json({ success: false, error: 'Cargo não encontrado' });
+          return res.status(400).json({ success: false, error: 'Cargo nÃ£o encontrado' });
         }
       }
 
@@ -138,7 +138,7 @@ export class ConfigController {
 
       return res.status(200).json({ success: true, data: updated, message: 'Cargo atualizado' });
     } catch (error: any) {
-      logger.error('Erro ao atualizar cargo do usuário', { error: error.message });
+      logger.error('Erro ao atualizar cargo do usuÃ¡rio', { error: error.message });
       return res.status(500).json({ success: false, error: error.message });
     }
   }
@@ -150,19 +150,19 @@ export class ConfigController {
 
       const usuario = await Usuario.findByPk(id, { include: [{ model: Role, as: 'role' }] });
       if (!usuario) {
-        return res.status(404).json({ success: false, error: 'Usuário não encontrado' });
+        return res.status(404).json({ success: false, error: 'UsuÃ¡rio nÃ£o encontrado' });
       }
 
       if (!usuario.role) {
-        return res.status(400).json({ success: false, error: 'Usuário não possui cargo' });
+        return res.status(400).json({ success: false, error: 'UsuÃ¡rio nÃ£o possui cargo' });
       }
 
       await usuario.role.update({ permissoes });
 
-      return res.status(200).json({ success: true, data: usuario.role, message: 'Permissões atualizadas' });
+      return res.status(200).json({ success: true, data: usuario.role, message: 'PermissÃµes atualizadas' });
     } catch (error: any) {
-      logger.error('Erro ao atualizar permissões', { error: error.message });
-      return res.status(500).json({ success: false, error: 'Erro ao atualizar permissões' });
+      logger.error('Erro ao atualizar permissÃµes', { error: error.message });
+      return res.status(500).json({ success: false, error: 'Erro ao atualizar permissÃµes' });
     }
   }
 
@@ -177,7 +177,7 @@ export class ConfigController {
 
       const usuario = await Usuario.findByPk(id);
       if (!usuario) {
-        return res.status(404).json({ success: false, error: 'Usuário não encontrado' });
+        return res.status(404).json({ success: false, error: 'UsuÃ¡rio nÃ£o encontrado' });
       }
 
       usuario.senhaHash = novaSenha;
@@ -196,14 +196,14 @@ export class ConfigController {
 
       const usuario = await Usuario.findByPk(id);
       if (!usuario) {
-        return res.status(404).json({ success: false, error: 'Usuário não encontrado' });
+        return res.status(404).json({ success: false, error: 'UsuÃ¡rio nÃ£o encontrado' });
       }
 
       await usuario.update({ ativo: false });
 
-      return res.status(200).json({ success: true, message: 'Usuário bloqueado' });
+      return res.status(200).json({ success: true, message: 'UsuÃ¡rio bloqueado' });
     } catch (error: any) {
-      logger.error('Erro ao bloquear usuário', { error: error.message });
+      logger.error('Erro ao bloquear usuÃ¡rio', { error: error.message });
       return res.status(500).json({ success: false, error: error.message });
     }
   }
@@ -215,12 +215,12 @@ export class ConfigController {
 
       const usuario = await Usuario.findByPk(id);
       if (!usuario) {
-        return res.status(404).json({ success: false, error: 'Usuário não encontrado' });
+        return res.status(404).json({ success: false, error: 'UsuÃ¡rio nÃ£o encontrado' });
       }
 
       await usuario.update({ ativo: Boolean(ativo) });
 
-      return res.status(200).json({ success: true, message: ativo ? 'Usuário bloqueado' : 'Usuário desbloqueado' });
+      return res.status(200).json({ success: true, message: ativo ? 'UsuÃ¡rio bloqueado' : 'UsuÃ¡rio desbloqueado' });
     } catch (error: any) {
       logger.error('Erro ao alterar status', { error: error.message });
       return res.status(500).json({ success: false, error: error.message });
@@ -233,14 +233,14 @@ export class ConfigController {
 
       const usuario = await Usuario.findByPk(id);
       if (!usuario) {
-        return res.status(404).json({ success: false, error: 'Usuário não encontrado' });
+        return res.status(404).json({ success: false, error: 'UsuÃ¡rio nÃ£o encontrado' });
       }
 
       await usuario.destroy();
 
-      return res.status(200).json({ success: true, message: 'Usuário excluído permanentemente' });
+      return res.status(200).json({ success: true, message: 'UsuÃ¡rio excluÃ­do permanentemente' });
     } catch (error: any) {
-      logger.error('Erro ao excluir usuário', { error: error.message });
+      logger.error('Erro ao excluir usuÃ¡rio', { error: error.message });
       return res.status(500).json({ success: false, error: error.message });
     }
   }

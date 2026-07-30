@@ -1,5 +1,6 @@
-import ExcelJS from 'exceljs';
-// eslint-disable-next-line @typescript-eslint/no-var-requires
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
+const ExcelJS = require('exceljs');
 const PdfPrinter = require('pdfmake');
 
 interface Column {

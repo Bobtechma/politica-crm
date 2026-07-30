@@ -1,5 +1,5 @@
-import { Request, Response } from 'express';
-import { Doador, Contribuicao, sequelize } from '../models';
+﻿import { Request, Response } from 'express';
+import { Doador, Contribuicao, sequelize } from '../models/index.js';
 
 export class DoadorController {
   public async listar(req: Request, res: Response) {
@@ -35,13 +35,13 @@ export class DoadorController {
       
       console.log('Dados recebidos para novo doador:', { nome, email, cpf, valorInicial });
 
-      // Validação CPF
+      // ValidaÃ§Ã£o CPF
       if (cpf) {
         const existente = await Doador.findOne({ where: { cpf } });
         if (existente) {
-          console.log('CPF já existe:', cpf);
+          console.log('CPF jÃ¡ existe:', cpf);
           await transaction.rollback();
-          return res.status(400).json({ success: false, error: 'Este CPF já está cadastrado em nossa base de doadores.' });
+          return res.status(400).json({ success: false, error: 'Este CPF jÃ¡ estÃ¡ cadastrado em nossa base de doadores.' });
         }
       }
 
@@ -79,21 +79,21 @@ export class DoadorController {
 
       let warningMsg = undefined;
 
-      // Se houver valor inicial, registra a contribuição
+      // Se houver valor inicial, registra a contribuiÃ§Ã£o
       if (valorAcumulado > 0) {
-        console.log('Registrando contribuição inicial de:', valorAcumulado);
+        console.log('Registrando contribuiÃ§Ã£o inicial de:', valorAcumulado);
         try {
           await Contribuicao.create({
             doadorId: doador.id,
             valor: valorAcumulado,
             metodo: (metodoInicial?.toUpperCase() === 'PIX' ? 'PIX' : metodoInicial) || 'PIX',
-            observacoes: 'Contribuição inicial no cadastro',
+            observacoes: 'ContribuiÃ§Ã£o inicial no cadastro',
             status: 'Confirmado',
             data: new Date()
           }, { transaction });
         } catch (contribError: any) {
-          console.error('Erro ao registrar contribuição inicial:', contribError);
-          warningMsg = 'Doador salvo, mas não foi possível registrar a contribuição automaticamente: ' + contribError.message;
+          console.error('Erro ao registrar contribuiÃ§Ã£o inicial:', contribError);
+          warningMsg = 'Doador salvo, mas nÃ£o foi possÃ­vel registrar a contribuiÃ§Ã£o automaticamente: ' + contribError.message;
         }
       }
 
@@ -105,7 +105,7 @@ export class DoadorController {
         console.log('Rolling back transaction due to error...');
         await transaction.rollback();
       }
-      console.error('ERRO CRÍTICO AO CRIAR DOADOR:', error);
+      console.error('ERRO CRÃTICO AO CRIAR DOADOR:', error);
       return res.status(500).json({ 
         success: false, 
         error: 'Erro interno ao criar doador',
@@ -121,7 +121,7 @@ export class DoadorController {
       const doador = await Doador.findByPk(id, {
         include: [{ model: Contribuicao, as: 'contribuicoes' }]
       });
-      if (!doador) return res.status(404).json({ success: false, error: 'Doador não encontrado' });
+      if (!doador) return res.status(404).json({ success: false, error: 'Doador nÃ£o encontrado' });
       return res.json({ success: true, data: doador });
     } catch (error) {
       console.error(error);
@@ -134,7 +134,7 @@ export class DoadorController {
       const { doadorId, valor, metodo, observacoes } = req.body;
       
       const doador = await Doador.findByPk(doadorId);
-      if (!doador) return res.status(404).json({ success: false, error: 'Doador não encontrado' });
+      if (!doador) return res.status(404).json({ success: false, error: 'Doador nÃ£o encontrado' });
 
       const contribuicao = await Contribuicao.create({
         doadorId,
@@ -161,12 +161,12 @@ export class DoadorController {
       return res.json({ success: true, data: contribuicao });
     } catch (error) {
       console.error(error);
-      return res.status(500).json({ success: false, error: 'Erro ao registrar contribuição' });
+      return res.status(500).json({ success: false, error: 'Erro ao registrar contribuiÃ§Ã£o' });
     }
   }
   public async getStats(req: Request, res: Response) {
     try {
-      console.log('Buscando estatísticas de doadores...');
+      console.log('Buscando estatÃ­sticas de doadores...');
       
       // Usando literal para garantir que o Postgres entenda a coluna correta
       const totalResult = await Doador.findAll({
@@ -180,7 +180,7 @@ export class DoadorController {
       const count = await Doador.count();
       const platinumCount = await Doador.count({ where: { classificacao: 'Platinum' } });
       
-      console.log('Estatísticas de doadores recuperadas:', { total, count });
+      console.log('EstatÃ­sticas de doadores recuperadas:', { total, count });
 
       return res.json({ 
         success: true, 
@@ -194,7 +194,7 @@ export class DoadorController {
       console.error('ERRO AO BUSCAR STATS DE DOADORES:', error);
       return res.status(500).json({ 
         success: false, 
-        error: 'Erro ao buscar estatísticas de doadores',
+        error: 'Erro ao buscar estatÃ­sticas de doadores',
         message: error.message 
       });
     }

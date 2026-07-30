@@ -1,5 +1,5 @@
-import { Model, DataTypes } from 'sequelize';
-import sequelize from '../config/database';
+﻿import { Model, DataTypes } from 'sequelize';
+import sequelize from '../config/database.js';
 
 class Doador extends Model {
   public id!: string;
@@ -19,8 +19,8 @@ class Doador extends Model {
   public valorAcumulado!: number;
   public classificacao!: 'Bronze' | 'Silver' | 'Gold' | 'Platinum';
   public status!: 'Ativo' | 'Inativo';
-  public intencaoDoacao!: 'Altamente Provável' | 'Provável' | 'Improvável' | null;
-  public naturezaDoacao!: 'Financeira' | 'Bens/Serviços';
+  public intencaoDoacao!: 'Altamente ProvÃ¡vel' | 'ProvÃ¡vel' | 'ImprovÃ¡vel' | null;
+  public naturezaDoacao!: 'Financeira' | 'Bens/ServiÃ§os';
   public tituloEleitor!: string | null;
   public apoiadorId!: string | null;
   public ultimaDoacao!: Date | null;
@@ -71,7 +71,7 @@ Doador.init(
     cidade: {
       type: DataTypes.STRING,
       allowNull: false,
-      defaultValue: 'Parnaíba'
+      defaultValue: 'ParnaÃ­ba'
     },
     estado: {
       type: DataTypes.STRING,
@@ -103,11 +103,11 @@ Doador.init(
       defaultValue: 'Ativo',
     },
     intencaoDoacao: {
-      type: DataTypes.ENUM('Altamente Provável', 'Provável', 'Improvável'),
+      type: DataTypes.ENUM('Altamente ProvÃ¡vel', 'ProvÃ¡vel', 'ImprovÃ¡vel'),
       allowNull: true,
     },
     naturezaDoacao: {
-      type: DataTypes.ENUM('Financeira', 'Bens/Serviços'),
+      type: DataTypes.ENUM('Financeira', 'Bens/ServiÃ§os'),
       defaultValue: 'Financeira',
     },
     tituloEleitor: {

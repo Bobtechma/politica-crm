@@ -1,5 +1,5 @@
-import { Model, DataTypes } from 'sequelize';
-import sequelize from '../config/database';
+﻿import { Model, DataTypes } from 'sequelize';
+import sequelize from '../config/database.js';
 
 class ModeloPesquisa extends Model {
   public id!: number;

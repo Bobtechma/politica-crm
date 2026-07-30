@@ -58,6 +58,7 @@ export function EleitoresPage() {
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [reportContent, setReportContent] = useState('');
   const [isGeneratingReport, setIsGeneratingReport] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
   const [selectedEleitor, setSelectedEleitor] = useState<any>(null);
 
   useEffect(() => {
@@ -101,14 +102,21 @@ export function EleitoresPage() {
 
   const handleGenerateReport = async () => {
     setIsGeneratingReport(true);
+    setReportError(null);
     try {
       const res = await api.get<string>('/eleitores/report');
       if (res.success) {
         setReportContent(res.data);
         setIsReportModalOpen(true);
+      } else {
+        const errorMsg = res.error || 'Erro ao gerar relatório';
+        setReportError(errorMsg);
+        toast.error(errorMsg);
       }
     } catch (err) {
-      toast.error('Erro ao gerar relatório com IA');
+      const errorMsg = 'Erro ao gerar relatório com IA';
+      setReportError(errorMsg);
+      toast.error(errorMsg);
     } finally {
       setIsGeneratingReport(false);
     }
@@ -403,7 +411,7 @@ export function EleitoresPage() {
                 Top Interesse: <strong className="uppercase">{sentimentSummary?.topInteresse || '---'}</strong>.
                 Base composta por {sentimentSummary?.counts?.apoiadores || 0} apoiadores e {sentimentSummary?.counts?.indecisos || 0} indecisos.
               </p>
-              <button 
+              <button
                 onClick={handleGenerateReport}
                 disabled={isGeneratingReport}
                 className="w-full py-3 bg-[#0056A3] hover:bg-[#002B5C] text-white text-xs font-bold rounded-lg transition-all shadow-md shadow-[#0056A3]/10 flex items-center justify-center gap-2 disabled:opacity-50"
@@ -420,6 +428,15 @@ export function EleitoresPage() {
                   </>
                 )}
               </button>
+              {reportError && (
+                <button
+                  onClick={handleGenerateReport}
+                  disabled={isGeneratingReport}
+                  className="w-full py-2 text-xs font-bold text-[#0056A3] hover:underline disabled:opacity-50"
+                >
+                  Tentar novamente
+                </button>
+              )}
             </div>
           </div>
         </div>

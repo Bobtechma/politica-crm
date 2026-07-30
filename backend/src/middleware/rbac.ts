@@ -1,5 +1,5 @@
-import { Response, NextFunction } from 'express';
-import { AuthRequest } from './auth';
+﻿import { Response, NextFunction } from 'express';
+import { AuthRequest } from './auth.js';
 
 const normalizePermissao = (p: string) => {
   const map: Record<string, string> = {
@@ -25,7 +25,7 @@ export const authorize = (...permissoesPermitidas: string[]) => {
     if (!usuario.role) {
       return res.status(403).json({
         success: false,
-        error: 'Role não atribuída',
+        error: 'Role nÃ£o atribuÃ­da',
       });
     }
 
@@ -44,7 +44,7 @@ export const authorize = (...permissoesPermitidas: string[]) => {
     if (!temPermissao) {
       return res.status(403).json({
         success: false,
-        error: 'Permissão insuficiente',
+        error: 'PermissÃ£o insuficiente',
         required: permissoesPermitidas,
         current: permissoes,
       });
@@ -84,7 +84,7 @@ export const requireRole = (roles: string[]) => {
     if (!req.usuario?.role) {
       return res.status(403).json({
         success: false,
-        error: 'Role não atribuída',
+        error: 'Role nÃ£o atribuÃ­da',
       });
     }
 

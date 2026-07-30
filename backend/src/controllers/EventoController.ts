@@ -1,8 +1,8 @@
-import { Request, Response } from 'express';
-import { Evento, Usuario, sequelize, Op } from '../models';
-import { criarNotificacao } from '../utils/notifications';
-import { logger } from '../utils/logger';
-import { exportService } from '../services/exportService';
+﻿import { Request, Response } from 'express';
+import { Evento, Usuario, sequelize, Op } from '../models/index.js';
+import { criarNotificacao } from '../utils/notifications.js';
+import { logger } from '../utils/logger.js';
+import { exportService } from '../services/exportService.js';
 
 export class EventoController {
   async criar(req: Request, res: Response): Promise<Response> {
@@ -86,7 +86,7 @@ export class EventoController {
       if (!evento) {
         return res.status(404).json({
           success: false,
-          error: 'Evento não encontrado',
+          error: 'Evento nÃ£o encontrado',
         });
       }
 
@@ -100,7 +100,7 @@ export class EventoController {
     try {
       const evento = await Evento.findByPk(req.params.id);
       if (!evento) {
-        return res.status(404).json({ success: false, error: 'Evento não encontrado' });
+        return res.status(404).json({ success: false, error: 'Evento nÃ£o encontrado' });
       }
       await evento.update(req.body);
       return res.json({ success: true, data: evento, message: 'Evento atualizado' });
@@ -113,7 +113,7 @@ export class EventoController {
     try {
       const evento = await Evento.findByPk(req.params.id);
       if (!evento) {
-        return res.status(404).json({ success: false, error: 'Evento não encontrado' });
+        return res.status(404).json({ success: false, error: 'Evento nÃ£o encontrado' });
       }
       await evento.update({ status: 'CANCELADO' });
       return res.json({ success: true, message: 'Evento cancelado' });
@@ -165,7 +165,7 @@ export class EventoController {
       ];
 
       if (format === 'pdf') {
-        const buffer = await exportService.generatePdf(eventos, columns, 'Relatório de Eventos');
+        const buffer = await exportService.generatePdf(eventos, columns, 'RelatÃ³rio de Eventos');
         res.setHeader('Content-Type', 'application/pdf');
         res.setHeader('Content-Disposition', 'attachment; filename=eventos.pdf');
         return res.send(buffer);

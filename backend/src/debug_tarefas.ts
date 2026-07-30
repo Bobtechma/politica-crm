@@ -1,6 +1,6 @@
-import Tarefa from './models/Tarefa';
-import './models/index'; // ensure associations are loaded
-import sequelize from './config/database';
+﻿import Tarefa from './models/Tarefa.js';
+import './models/index.js'; // ensure associations are loaded
+import sequelize from './config/database.js';
 
 async function testListar() {
   try {

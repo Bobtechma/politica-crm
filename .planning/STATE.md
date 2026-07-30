@@ -3,8 +3,8 @@
 **Project Name**: CRM Político / Sys Politica
 **URL Produção**: https://sys-politica.vercel.app
 
-**Current Milestone**: v1.3 - Intelligence & Stability
-**Status**: Em desenvolvimento — 70% concluído
+**Current Milestone**: v1.3.1 — Robustez da Inteligência Eleitoral
+**Status**: Concluído
 
 ---
 
@@ -21,7 +21,8 @@
 | Relatórios & Gráficos              | ✅ Implementado              |
 | Exportação (Excel/PDF)             | ✅ Implementado              |
 | Folha de Ponto (A4 1 página)       | ✅ Implementado              |
-| Intelligence Module                | ✅ Funcional (em expansão)   |
+| AIOrchestrator                     | ✅ Implementado               |
+| Intelligence Module                | ✅ Robusto e auditável        |
 | Deployment (Vercel)                | ✅ Produção ativa            |
 
 ---
@@ -49,21 +50,34 @@
 
 ---
 
-## Módulo de Inteligência (v1.3)
+## Módulo de Inteligência (v1.3 + v1.3.1)
 
-### IntelligenceController
-- `getCandidatosOposicao`: ranking presidencial ponderado por IA
-- `getIntelligenceRegional`: hierarquia regional por estado
-  - Buscas paralelas por cargo (governador, senado, deputados)
-  - Prompt aprimorado — IA usa conhecimento próprio + dados de busca
-  - Sanitização dupla de arrays (backend + frontend)
-- `getTemasEmAlta`: temas em alta por localidade
+### Infraestrutura de IA
+- `AIOrchestrator` com fallback Mistral → Gemini → mock seguro
+- Retry com exponential backoff (3 tentativas, delays 1s/2s/4s)
+- Timeout global de 30s por chamada
+- Métricas de qualidade (taxa de sucesso, latency p95, cache hit/miss)
+- Health check: `GET /api/health/inteligencia`
 
-### DashboardPage — Expansão Regional
-- Visualização hierárquica: Presidente → Governadores → Senadores → Deputados
-- CandidateItem com guard clause defensivo (null-safe)
-- loadRegionalData com reset de estado ao trocar de UF
-- ConcentracaoMap (Leaflet + heatmap) integrado
+### Provenance e Versionamento
+- Campos nos modelos: `versao`, `confidence_score`, `fontes`, `gerado_em`, `prompt_utilizado`
+- Versionamento automático de dossiês e propostas
+- Endpoint `GET /api/dossies/:id/versoes` para histórico
+
+### Cache
+- TTL: 6h inteligência, 24h dossiês/propostas
+- Stale-while-revalidate implementado via `CacheService`
+
+### Validação
+- `DataValidationPipeline`: valida pesquisas (soma 100%, sanidade)
+- `PesquisaController.obterAnalise`: análise automática (líder, margem, indecisos, resumo IA)
+- Validação Zod em todas as saídas estruturadas de IA
+
+### Frontend
+- ReactMarkdown padronizado em todo conteúdo IA
+- Badges de proveniência (versão, timestamp, confiança)
+- Retry e estado de erro em todas as páginas de inteligência
+- `useDigitalPulse` com AbortController e retry
 
 ---
 
@@ -72,7 +86,7 @@
 | Data       | Componente                        | Correção                                                   |
 | ---------- | --------------------------------- | ---------------------------------------------------------- |
 | 2026-04-27 | Dashboard - Geral                 | Debounce nos inputs, paginação, pipeline otimizado         |
-| 2026-04-28 | Licença de Ausência               | Fix 500 erro — parsing de datas inválidas com Mongoose     |
+| 2026-04-28 | Licença de Ausência               | Fix 500 erro — parsing de datas inválidas                  |
 | 2026-04-28 | PoliticalAnalytics / Calendário   | Grade mensal paroquial; fix z-index menus                  |
 | 2026-04-29 | IntelligencePage                  | Fix React error #31 — propostasIA mal renderizada          |
 | 2026-04-30 | Header Admin                      | Layout grid simétrico; dropdown user position:absolute     |
@@ -80,6 +94,8 @@
 | 2026-05-04 | Dashboard - Expansão Regional     | Fix crash TypeError .map() em dados nulos da IA            |
 | 2026-05-04 | IntelligenceController.Regional   | Buscas paralelas + prompt aprimorado para mais candidatos  |
 | 2026-05-05 | ROADMAP & STATE                   | Atualização completa do planejamento GSD                   |
+| 2026-05-08 | Produção / Banco de Dados         | Fix 500 erro (Sincronização do schema para Instagram)      |
+| 2026-07-21 | Fase V1.3.1 Inteligência Robusta  | AIOrchestrator, fallback Gemini, provenance, validação, cache, health check |
 
 ---
 
@@ -107,7 +123,7 @@
 - **Frontend**: React 18 + Vite + Tailwind CSS + Zustand + Radix UI
 - **Backend**: Express + TypeScript + Sequelize ORM
 - **Database**: PostgreSQL (Neon.tech)
-- **IA/OSINT**: Tavily AI (SearchService) + OpenAI/Gemini (IAService)
+- **IA/OSINT**: Tavily AI (SearchService) + Mistral/Gemini (AIOrchestrator)
 - **Mapas**: Leaflet + leaflet.heat
 - **Deployment**: Vercel (Serverless Functions)
 - **UI/Components**: Lucide React + Sonner + Recharts
@@ -129,8 +145,11 @@
 - **Sanitização dupla**: backend filtra nulos + frontend faz filter(Boolean) → zero crashes por dados da IA
 - **Temperatura IA = 0.2**: mais consistência factual nos dados políticos regionais
 - **Vercel Serverless**: backend Express roda como função serverless no mesmo projeto
+- **Fallback IA**: Mistral → Gemini → mock seguro → nunca retorna erro 500
+- **Cache stale-while-revalidate**: retorna dado antigo enquanto atualiza em background
+- **Provenance obrigatória**: toda geração de IA registra versão, timestamp, confidence e fontes
 
 ---
 
-*Last updated: 2026-05-05*
-*Updated by Antigravity AI*
+*Last updated: 2026-07-21*
+*Updated by Kilo (Kilo AI)*

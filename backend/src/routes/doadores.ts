@@ -1,6 +1,6 @@
-import { Router } from 'express';
-import DoadorController from '../controllers/DoadorController';
-import { authenticate } from '../middleware/auth';
+﻿import { Router } from 'express';
+import DoadorController from '../controllers/DoadorController.js';
+import { authenticate } from '../middleware/auth.js';
 
 const router = Router();
 

@@ -4,31 +4,37 @@ import cors from 'cors';
 import morgan from 'morgan';
 import rateLimit from 'express-rate-limit';
 import path from 'path';
+import { fileURLToPath } from 'url';
+import { dirname } from 'path';
 
-import { sequelize } from './models/index';
-import authRoutes from './routes/auth';
-import apoiadoresRoutes from './routes/apoiadores';
-import demandasRoutes from './routes/demandas';
-import eventosRoutes from './routes/eventos';
-import tarefasRoutes from './routes/tarefas';
-import regioesRoutes from './routes/regioes';
-import notificacoesRoutes from './routes/notificacoes';
-import trendsRoutes from './routes/trends';
-import dossiesRoutes from './routes/dossies';
-import propostasRoutes from './routes/propostas';
-import pesquisaRoutes from './routes/pesquisaRoutes';
-import eleitorRoutes from './routes/eleitorRoutes';
-import configRoutes from './routes/configRoutes';
-import doadoresRoutes from './routes/doadores';
-import usuariosRoutes from './routes/usuarios';
-import modeloPesquisaRoutes from './routes/modeloPesquisaRoutes';
-import intelligenceRoutes from './routes/intelligenceRoutes';
-import instagramRoutes from './routes/instagramRoutes';
-import { Usuario, Role } from './models/index';
-import { logger } from './utils/logger';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+import { sequelize } from './models/index.js';
+import authRoutes from './routes/auth.js';
+import apoiadoresRoutes from './routes/apoiadores.js';
+import demandasRoutes from './routes/demandas.js';
+import eventosRoutes from './routes/eventos.js';
+import tarefasRoutes from './routes/tarefas.js';
+import regioesRoutes from './routes/regioes.js';
+import notificacoesRoutes from './routes/notificacoes.js';
+import trendsRoutes from './routes/trends.js';
+import dossiesRoutes from './routes/dossies.js';
+import propostasRoutes from './routes/propostas.js';
+import pesquisaRoutes from './routes/pesquisaRoutes.js';
+import eleitorRoutes from './routes/eleitorRoutes.js';
+import configRoutes from './routes/configRoutes.js';
+import doadoresRoutes from './routes/doadores.js';
+import usuariosRoutes from './routes/usuarios.js';
+import modeloPesquisaRoutes from './routes/modeloPesquisaRoutes.js';
+import intelligenceRoutes from './routes/intelligenceRoutes.js';
+import instagramRoutes from './routes/instagramRoutes.js';
+import healthRoutes from './routes/healthRoutes.js';
+import { Usuario, Role } from './models/index.js';
+import { logger } from './utils/logger.js';
 // Jobs (Schedulers) - Removidos do topo para evitar carregamento na Vercel
-// import './jobs/InstagramScheduler';
-// import './jobs/EngagementScheduler';
+// import './jobs/InstagramScheduler.js';
+// import './jobs/EngagementScheduler.js';
 
 dotenv.config();
 
@@ -64,7 +70,7 @@ if (process.env.NODE_ENV !== 'production') {
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: process.env.NODE_ENV === 'development' ? 1000 : 200, // Increased for dashboard
-  message: { success: false, error: 'Muitas requisições. Tente novamente mais tarde.' },
+  message: { success: false, error: 'Muitas requisiÃ§Ãµes. Tente novamente mais tarde.' },
   keyGenerator: (req) => {
     return (req.headers['x-forwarded-for'] as string) || req.ip || 'unknown';
   },
@@ -93,19 +99,19 @@ const initDb = async () => {
   if (!dbInitPromise) {
     dbInitPromise = (async () => {
       try {
-        logger.info('🔌 Conectando ao banco de dados...');
+        logger.info('ðŸ”Œ Conectando ao banco de dados...');
         await sequelize.authenticate();
-        logger.info('✅ Conexão com o banco estabelecida com sucesso.');
+        logger.info('âœ… ConexÃ£o com o banco estabelecida com sucesso.');
 
         const isProduction = process.env.NODE_ENV === 'production' || process.env.VERCEL;
         const shouldSync = process.env.DB_SYNC === 'true'; // Force explicit opt-in for sync
         
         if (shouldSync) {
-          logger.info('🔄 Iniciando sincronização do banco de dados (SYNC=true)...');
+          logger.info('ðŸ”„ Iniciando sincronizaÃ§Ã£o do banco de dados (SYNC=true)...');
           await sequelize.sync({ alter: isProduction ? false : true });
-          logger.info('✅ Banco de dados sincronizado.');
+          logger.info('âœ… Banco de dados sincronizado.');
         } else {
-          logger.info('ℹ️ Sincronização automática pulada (DB_SYNC != true).');
+          logger.info('â„¹ï¸ SincronizaÃ§Ã£o automÃ¡tica pulada (DB_SYNC != true).');
         }
 
         // Seed roles and admin user
@@ -119,21 +125,22 @@ const initDb = async () => {
         if (!existingAdmin) {
           await Usuario.create({
             email: adminEmail,
-            senhaHash: 'admin123', // Será hasheado pelo hook do model
+            senhaHash: 'admin123', // SerÃ¡ hasheado pelo hook do model
             nomeCompleto: 'Administrador',
             roleId: adminRole.id,
             ativo: true
           });
-          logger.info('👤 Usuário administrador padrão verificado/criado.');
+          logger.info('ðŸ‘¤ UsuÃ¡rio administrador padrÃ£o verificado/criado.');
         }
         
         isDbInitialized = true;
       } catch (error: any) {
-        logger.error('❌ Erro crítico na inicialização do banco', { 
+        logger.error('âŒ Erro crÃ­tico na inicializaÃ§Ã£o do banco', { 
           error: error.message, 
-          stack: error.stack 
+          stack: error.stack,
+          db_url_configured: !!process.env.DATABASE_URL
         });
-        dbInitPromise = null; // Permite tentar novamente na próxima requisição
+        dbInitPromise = null; // Permite tentar novamente na prÃ³xima requisiÃ§Ã£o
         throw error;
       }
     })();
@@ -142,7 +149,7 @@ const initDb = async () => {
   return dbInitPromise;
 };
 
-// Middleware para garantir que o banco está conectado em ambiente serverless
+// Middleware para garantir que o banco estÃ¡ conectado em ambiente serverless
 app.use(async (req: Request, res: Response, next: NextFunction) => {
   try {
     if (!isDbInitialized && (process.env.VERCEL || process.env.NODE_ENV === 'production')) {
@@ -152,7 +159,7 @@ app.use(async (req: Request, res: Response, next: NextFunction) => {
   } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: 'Erro na inicialização do banco de dados',
+      error: 'Erro na inicializaÃ§Ã£o do banco de dados',
       message: error.message
     });
   }
@@ -177,10 +184,11 @@ app.use('/api/usuarios', usuariosRoutes);
 app.use('/api/modelos-pesquisa', modeloPesquisaRoutes);
 app.use('/api/analise', intelligenceRoutes);
 app.use('/api/instagram', instagramRoutes);
+app.use('/api/health', healthRoutes);
 
 // Global error handler
 app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
-  logger.error('Erro não tratado', { 
+  logger.error('Erro nÃ£o tratado', { 
     message: err.message, 
     stack: err.stack, 
     path: req.path, 
@@ -205,17 +213,17 @@ if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
   
   // Start Schedulers only in long-running processes
   Promise.all([
-    import('./jobs/InstagramScheduler'),
-    import('./jobs/EngagementScheduler')
+    import('./jobs/InstagramScheduler.js'),
+    import('./jobs/EngagementScheduler.js')
   ]).then(() => {
-    logger.info('⏰ Schedulers de segundo plano inicializados.');
+    logger.info('â° Schedulers de segundo plano inicializados.');
   }).catch(err => {
-    logger.error('❌ Falha ao carregar schedulers:', err.message);
+    logger.error('âŒ Falha ao carregar schedulers:', err.message);
   });
 
   if (process.env.NODE_ENV !== 'test') {
     app.listen(PORT, () => {
-      logger.info(`✅ Servidor rodando na porta ${PORT}`);
+      logger.info(`âœ… Servidor rodando na porta ${PORT}`);
     });
   }
 }

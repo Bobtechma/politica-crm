@@ -1,5 +1,5 @@
-import { Model, DataTypes } from 'sequelize';
-import sequelize from '../config/database';
+﻿import { Model, DataTypes } from 'sequelize';
+import sequelize from '../config/database.js';
 
 class Pesquisa extends Model {
   public id!: number;
@@ -11,6 +11,9 @@ class Pesquisa extends Model {
   public nivelConfianca!: number;
   public contratante!: string;
   public ativo!: boolean;
+  public analise_ia!: string | null;
+  public tendencia!: string | null;
+  public comparacao_json!: any;
   public resultados?: any[];
 
   public readonly createdAt!: Date;
@@ -55,6 +58,19 @@ Pesquisa.init(
     ativo: {
       type: DataTypes.BOOLEAN,
       defaultValue: true,
+    },
+    analise_ia: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+    tendencia: {
+      type: DataTypes.STRING(50),
+      allowNull: true,
+    },
+    comparacao_json: {
+      type: DataTypes.JSONB,
+      defaultValue: {},
+      allowNull: true,
     },
   },
   {

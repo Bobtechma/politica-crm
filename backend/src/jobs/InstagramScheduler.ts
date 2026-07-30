@@ -1,8 +1,8 @@
-import cron from 'node-cron';
+﻿import cron from 'node-cron';
 import axios from 'axios';
-import InstagramPost from '../models/InstagramPost';
-import InstagramAccount from '../models/InstagramAccount';
-import { logger } from '../utils/logger';
+import InstagramPost from '../models/InstagramPost.js';
+import InstagramAccount from '../models/InstagramAccount.js';
+import { logger } from '../utils/logger.js';
 import { Op } from 'sequelize';
 
 class InstagramScheduler {
@@ -12,7 +12,7 @@ class InstagramScheduler {
       this.checkScheduledPosts();
     });
 
-    logger.info('⏰ Instagram Scheduler inicializado (Check a cada 5 min)');
+    logger.info('â° Instagram Scheduler inicializado (Check a cada 5 min)');
   }
 
   private async checkScheduledPosts() {
@@ -29,11 +29,11 @@ class InstagramScheduler {
 
       if (pendingPosts.length === 0) return;
 
-      logger.info(`📸 Encontrados ${pendingPosts.length} posts para publicar.`);
+      logger.info(`ðŸ“¸ Encontrados ${pendingPosts.length} posts para publicar.`);
 
       const account = await InstagramAccount.findOne({ where: { isActive: true } });
       if (!account) {
-        logger.error('❌ Falha ao publicar: Nenhuma conta Instagram ativa configurada.');
+        logger.error('âŒ Falha ao publicar: Nenhuma conta Instagram ativa configurada.');
         return;
       }
 
@@ -41,7 +41,7 @@ class InstagramScheduler {
         await this.publishToInstagram(post, account);
       }
     } catch (error: any) {
-      logger.error('❌ Erro no InstagramScheduler:', error.message);
+      logger.error('âŒ Erro no InstagramScheduler:', error.message);
     }
   }
 
@@ -83,10 +83,10 @@ class InstagramScheduler {
         publishedAt: new Date()
       });
 
-      logger.info(`✅ Post ${post.id} publicado com sucesso! IG_MEDIA_ID: ${mediaId}`);
+      logger.info(`âœ… Post ${post.id} publicado com sucesso! IG_MEDIA_ID: ${mediaId}`);
     } catch (error: any) {
       const errorMsg = error.response?.data?.error?.message || error.message;
-      logger.error(`❌ Falha ao publicar post ${post.id}:`, errorMsg);
+      logger.error(`âŒ Falha ao publicar post ${post.id}:`, errorMsg);
       
       await post.update({ 
         status: 'failed',

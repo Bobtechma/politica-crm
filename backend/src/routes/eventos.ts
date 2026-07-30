@@ -1,9 +1,9 @@
-import { Router } from 'express';
-import EventoController from '../controllers/EventoController';
-import { authenticate } from '../middleware/auth';
-import { authorize } from '../middleware/rbac';
-import { validate } from '../middleware/validation';
-import { eventoSchema } from '../validators/schemas';
+﻿import { Router } from 'express';
+import EventoController from '../controllers/EventoController.js';
+import { authenticate } from '../middleware/auth.js';
+import { authorize } from '../middleware/rbac.js';
+import { validate } from '../middleware/validation.js';
+import { eventoSchema } from '../validators/schemas.js';
 
 const router = Router();
 

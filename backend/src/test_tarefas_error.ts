@@ -1,5 +1,5 @@
-
-import { Tarefa, Op } from './models';
+﻿
+import { Tarefa, Op } from './models/index.js';
 
 async function testListar() {
   try {

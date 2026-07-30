@@ -1,7 +1,7 @@
-import { Request, Response } from 'express';
-import { Usuario, Role } from '../models';
+﻿import { Request, Response } from 'express';
+import { Usuario, Role } from '../models/index.js';
 import bcrypt from 'bcryptjs';
-import { logger } from '../utils/logger';
+import { logger } from '../utils/logger.js';
 
 export class UsuarioController {
   
@@ -14,8 +14,8 @@ export class UsuarioController {
       });
       return res.status(200).json({ success: true, data: usuarios });
     } catch (error: any) {
-      logger.error('Erro ao listar usuários', { error: error.message });
-      return res.status(500).json({ success: false, error: 'Erro ao listar usuários' });
+      logger.error('Erro ao listar usuÃ¡rios', { error: error.message });
+      return res.status(500).json({ success: false, error: 'Erro ao listar usuÃ¡rios' });
     }
   }
 
@@ -28,13 +28,13 @@ export class UsuarioController {
       });
       
       if (!usuario) {
-        return res.status(404).json({ success: false, error: 'Usuário não encontrado' });
+        return res.status(404).json({ success: false, error: 'UsuÃ¡rio nÃ£o encontrado' });
       }
       
       return res.status(200).json({ success: true, data: usuario });
     } catch (error: any) {
-      logger.error('Erro ao buscar usuário', { error: error.message });
-      return res.status(500).json({ success: false, error: 'Erro ao buscar usuário' });
+      logger.error('Erro ao buscar usuÃ¡rio', { error: error.message });
+      return res.status(500).json({ success: false, error: 'Erro ao buscar usuÃ¡rio' });
     }
   }
 
@@ -43,12 +43,12 @@ export class UsuarioController {
       const { email, senha, nomeCompleto, cpf, telefone, roleId } = req.body;
 
       if (!email || !senha || !nomeCompleto) {
-        return res.status(400).json({ success: false, error: 'Email, senha e nome são obrigatórios' });
+        return res.status(400).json({ success: false, error: 'Email, senha e nome sÃ£o obrigatÃ³rios' });
       }
 
       const existingUser = await Usuario.findOne({ where: { email } });
       if (existingUser) {
-        return res.status(400).json({ success: false, error: 'Email já cadastrado' });
+        return res.status(400).json({ success: false, error: 'Email jÃ¡ cadastrado' });
       }
 
       const usuario = await Usuario.create({
@@ -66,9 +66,9 @@ export class UsuarioController {
         attributes: ['id', 'email', 'nomeCompleto', 'ativo', 'createdAt']
       });
 
-      return res.status(201).json({ success: true, data: usuarioWithRole, message: 'Usuário criado com sucesso' });
+      return res.status(201).json({ success: true, data: usuarioWithRole, message: 'UsuÃ¡rio criado com sucesso' });
     } catch (error: any) {
-      logger.error('Erro ao criar usuário', { error: error.message });
+      logger.error('Erro ao criar usuÃ¡rio', { error: error.message });
       return res.status(500).json({ success: false, error: error.message });
     }
   }
@@ -80,13 +80,13 @@ export class UsuarioController {
 
       const usuario = await Usuario.findByPk(id);
       if (!usuario) {
-        return res.status(404).json({ success: false, error: 'Usuário não encontrado' });
+        return res.status(404).json({ success: false, error: 'UsuÃ¡rio nÃ£o encontrado' });
       }
 
       if (email && email !== usuario.email) {
         const existingEmail = await Usuario.findOne({ where: { email } });
         if (existingEmail) {
-          return res.status(400).json({ success: false, error: 'Email já está em uso' });
+          return res.status(400).json({ success: false, error: 'Email jÃ¡ estÃ¡ em uso' });
         }
       }
 
@@ -98,9 +98,9 @@ export class UsuarioController {
         ativo: ativo !== undefined ? ativo : usuario.ativo
       });
 
-      return res.status(200).json({ success: true, data: usuario, message: 'Usuário atualizado' });
+      return res.status(200).json({ success: true, data: usuario, message: 'UsuÃ¡rio atualizado' });
     } catch (error: any) {
-      logger.error('Erro ao atualizar usuário', { error: error.message });
+      logger.error('Erro ao atualizar usuÃ¡rio', { error: error.message });
       return res.status(500).json({ success: false, error: error.message });
     }
   }
@@ -112,13 +112,13 @@ export class UsuarioController {
 
       const usuario = await Usuario.findByPk(id);
       if (!usuario) {
-        return res.status(404).json({ success: false, error: 'Usuário não encontrado' });
+        return res.status(404).json({ success: false, error: 'UsuÃ¡rio nÃ£o encontrado' });
       }
 
       if (roleId) {
         const role = await Role.findByPk(roleId);
         if (!role) {
-          return res.status(400).json({ success: false, error: 'Role não encontrado' });
+          return res.status(400).json({ success: false, error: 'Role nÃ£o encontrado' });
         }
       }
 
@@ -128,7 +128,7 @@ export class UsuarioController {
         include: [{ model: Role, as: 'role' }]
       });
 
-      return res.status(200).json({ success: true, data: usuarioWithRole, message: 'Função atualizada' });
+      return res.status(200).json({ success: true, data: usuarioWithRole, message: 'FunÃ§Ã£o atualizada' });
     } catch (error: any) {
       logger.error('Erro ao atualizar role', { error: error.message });
       return res.status(500).json({ success: false, error: error.message });
@@ -142,18 +142,18 @@ export class UsuarioController {
 
       const usuario = await Usuario.findByPk(id, { include: [{ model: Role, as: 'role' }] });
       if (!usuario) {
-        return res.status(404).json({ success: false, error: 'Usuário não encontrado' });
+        return res.status(404).json({ success: false, error: 'UsuÃ¡rio nÃ£o encontrado' });
       }
 
       if (!usuario.role) {
-        return res.status(400).json({ success: false, error: 'Usuário não possui role associada' });
+        return res.status(400).json({ success: false, error: 'UsuÃ¡rio nÃ£o possui role associada' });
       }
 
       await usuario.role.update({ permissoes });
 
-      return res.status(200).json({ success: true, data: usuario.role, message: 'Permissões atualizadas' });
+      return res.status(200).json({ success: true, data: usuario.role, message: 'PermissÃµes atualizadas' });
     } catch (error: any) {
-      logger.error('Erro ao atualizar permissões', { error: error.message });
+      logger.error('Erro ao atualizar permissÃµes', { error: error.message });
       return res.status(500).json({ success: false, error: error.message });
     }
   }
@@ -169,7 +169,7 @@ export class UsuarioController {
 
       const usuario = await Usuario.findByPk(id);
       if (!usuario) {
-        return res.status(404).json({ success: false, error: 'Usuário não encontrado' });
+        return res.status(404).json({ success: false, error: 'UsuÃ¡rio nÃ£o encontrado' });
       }
 
       if (senhaAtual) {
@@ -195,14 +195,14 @@ export class UsuarioController {
 
       const usuario = await Usuario.findByPk(id);
       if (!usuario) {
-        return res.status(404).json({ success: false, error: 'Usuário não encontrado' });
+        return res.status(404).json({ success: false, error: 'UsuÃ¡rio nÃ£o encontrado' });
       }
 
       await usuario.update({ ativo: false });
 
-      return res.status(200).json({ success: true, message: 'Usuário desativado' });
+      return res.status(200).json({ success: true, message: 'UsuÃ¡rio desativado' });
     } catch (error: any) {
-      logger.error('Erro ao desativar usuário', { error: error.message });
+      logger.error('Erro ao desativar usuÃ¡rio', { error: error.message });
       return res.status(500).json({ success: false, error: error.message });
     }
   }

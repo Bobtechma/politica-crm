@@ -1,6 +1,6 @@
-import { Router } from 'express';
-import { EleitorController } from '../controllers/EleitorController';
-import { authenticate } from '../middleware/auth';
+﻿import { Router } from 'express';
+import { EleitorController } from '../controllers/EleitorController.js';
+import { authenticate } from '../middleware/auth.js';
 
 const router = Router();
 

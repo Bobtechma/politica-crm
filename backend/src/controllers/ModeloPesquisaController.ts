@@ -1,6 +1,6 @@
-import { Request, Response } from 'express';
-import { ModeloPesquisa, RespostaPesquisa, Pesquisa } from '../models';
-import { logger } from '../utils/logger';
+﻿import { Request, Response } from 'express';
+import { ModeloPesquisa, RespostaPesquisa, Pesquisa } from '../models/index.js';
+import { logger } from '../utils/logger.js';
 
 export class ModeloPesquisaController {
   
@@ -23,7 +23,7 @@ export class ModeloPesquisaController {
       const modelo = await ModeloPesquisa.findByPk(id);
       
       if (!modelo) {
-        return res.status(404).json({ success: false, error: 'Modelo não encontrado' });
+        return res.status(404).json({ success: false, error: 'Modelo nÃ£o encontrado' });
       }
       
       return res.status(200).json({ success: true, data: modelo });
@@ -38,7 +38,7 @@ export class ModeloPesquisaController {
       const { titulo, descricao, tipo, questoes } = req.body;
 
       if (!titulo || !questoes || questoes.length === 0) {
-        return res.status(400).json({ success: false, error: 'Título e questões são obrigatórios' });
+        return res.status(400).json({ success: false, error: 'TÃ­tulo e questÃµes sÃ£o obrigatÃ³rios' });
       }
 
       const modelo = await ModeloPesquisa.create({
@@ -63,7 +63,7 @@ export class ModeloPesquisaController {
 
       const modelo = await ModeloPesquisa.findByPk(id);
       if (!modelo) {
-        return res.status(404).json({ success: false, error: 'Modelo não encontrado' });
+        return res.status(404).json({ success: false, error: 'Modelo nÃ£o encontrado' });
       }
 
       await modelo.update({
@@ -86,7 +86,7 @@ export class ModeloPesquisaController {
       const modelo = await ModeloPesquisa.findByPk(id);
       
       if (!modelo) {
-        return res.status(404).json({ success: false, error: 'Modelo não encontrado' });
+        return res.status(404).json({ success: false, error: 'Modelo nÃ£o encontrado' });
       }
 
       await modelo.update({ ativo: false });
@@ -130,7 +130,7 @@ export class ModeloPesquisaController {
 
       const modelo = await ModeloPesquisa.findByPk(id);
       if (!modelo) {
-        return res.status(404).json({ success: false, error: 'Modelo não encontrado' });
+        return res.status(404).json({ success: false, error: 'Modelo nÃ£o encontrado' });
       }
 
       const resposta = await RespostaPesquisa.create({
@@ -158,7 +158,7 @@ export class ModeloPesquisaController {
 
       const modelo = await ModeloPesquisa.findByPk(id);
       if (!modelo) {
-        return res.status(404).json({ success: false, error: 'Modelo não encontrado' });
+        return res.status(404).json({ success: false, error: 'Modelo nÃ£o encontrado' });
       }
 
       const where: any = { modeloPesquisaId: id };
@@ -208,8 +208,8 @@ export class ModeloPesquisaController {
         }
       });
     } catch (error: any) {
-      logger.error('Erro ao obter estatísticas', { error: error.message });
-      return res.status(500).json({ success: false, error: 'Erro ao obter estatísticas' });
+      logger.error('Erro ao obter estatÃ­sticas', { error: error.message });
+      return res.status(500).json({ success: false, error: 'Erro ao obter estatÃ­sticas' });
     }
   }
 }
@@ -222,7 +222,7 @@ async function getEstatisticasPorRegiao(modeloId: number) {
 
   const porRegiao: Record<string, number> = {};
   respostas.forEach(r => {
-    const reg = r.regiao || 'Não informada';
+    const reg = r.regiao || 'NÃ£o informada';
     porRegiao[reg] = (porRegiao[reg] || 0) + 1;
   });
 

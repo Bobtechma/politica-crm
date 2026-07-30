@@ -1,6 +1,6 @@
-import { Router } from 'express';
-import { IntelligenceController } from '../controllers/IntelligenceController';
-import { authenticate } from '../middleware/auth';
+﻿import { Router } from 'express';
+import { IntelligenceController } from '../controllers/IntelligenceController.js';
+import { authenticate } from '../middleware/auth.js';
 
 const router = Router();
 

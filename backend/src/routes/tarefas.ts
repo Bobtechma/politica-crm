@@ -1,9 +1,9 @@
-import { Router } from 'express';
-import TarefaController from '../controllers/TarefaController';
-import { authenticate } from '../middleware/auth';
-import { authorize } from '../middleware/rbac';
-import { validate } from '../middleware/validation';
-import { tarefaSchema } from '../validators/schemas';
+﻿import { Router } from 'express';
+import TarefaController from '../controllers/TarefaController.js';
+import { authenticate } from '../middleware/auth.js';
+import { authorize } from '../middleware/rbac.js';
+import { validate } from '../middleware/validation.js';
+import { tarefaSchema } from '../validators/schemas.js';
 
 const router = Router();
 

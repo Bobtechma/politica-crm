@@ -1,12 +1,17 @@
 import { Router } from 'express';
-import ApoiadorController from '../controllers/ApoiadorController';
-import { authenticate } from '../middleware/auth';
-import { authorize } from '../middleware/rbac';
-import { validate } from '../middleware/validation';
-import { apoiadorSchema } from '../validators/schemas';
+import ApoiadorController from '../controllers/ApoiadorController.js';
+import { authenticate } from '../middleware/auth.js';
+import { authorize } from '../middleware/rbac.js';
+import { validate } from '../middleware/validation.js';
+import { apoiadorSchema } from '../validators/schemas.js';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
+import { fileURLToPath } from 'url';
+import { dirname } from 'path';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 const router = Router();
 

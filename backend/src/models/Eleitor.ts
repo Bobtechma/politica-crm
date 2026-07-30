@@ -1,16 +1,16 @@
-import { Model, DataTypes } from 'sequelize';
-import sequelize from '../config/database';
+﻿import { Model, DataTypes } from 'sequelize';
+import sequelize from '../config/database.js';
 
 class Eleitor extends Model {
   public id!: string;
   public nome!: string;
   public cpf!: string | null;
   public whatsapp!: string | null;
-  public interessePrincipal!: string | null; // Saúde, Educação, etc.
+  public interessePrincipal!: string | null; // SaÃºde, EducaÃ§Ã£o, etc.
   public sentimento!: 'Apoiador' | 'Indeciso' | 'Opositor';
   public coordenadas!: any | null; // { lat: number, lng: number }
   public regiaoId!: string | null;
-  public apoiadorId!: string | null; // Voluntário que trouxe o eleitor
+  public apoiadorId!: string | null; // VoluntÃ¡rio que trouxe o eleitor
   public tituloEleitor!: string | null;
   public zona!: string | null;
   public secao!: string | null;

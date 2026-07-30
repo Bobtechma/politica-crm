@@ -1,4 +1,4 @@
-import { logger } from '../utils/logger';
+﻿import { logger } from '../utils/logger.js';
 
 interface TrendMetric {
   name: string;
@@ -10,9 +10,9 @@ interface TrendMetric {
 
 class TrendsService {
   /**
-   * Obtém o pulso digital real para um candidato.
-   * Atualmente aguardando integração com API de monitoramento em tempo real.
-   * Removida simulação anterior para garantir integridade dos dados.
+   * ObtÃ©m o pulso digital real para um candidato.
+   * Atualmente aguardando integraÃ§Ã£o com API de monitoramento em tempo real.
+   * Removida simulaÃ§Ã£o anterior para garantir integridade dos dados.
    */
   public getCandidatePulse(name: string): TrendMetric {
     return {
@@ -25,7 +25,7 @@ class TrendsService {
   }
 
   /**
-   * Retorna tendências para uma lista de candidatos.
+   * Retorna tendÃªncias para uma lista de candidatos.
    */
   public getLiveTrends(candidates: string[]): TrendMetric[] {
     return candidates.map(name => this.getCandidatePulse(name));

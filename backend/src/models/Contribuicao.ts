@@ -1,11 +1,11 @@
-import { Model, DataTypes } from 'sequelize';
-import sequelize from '../config/database';
+﻿import { Model, DataTypes } from 'sequelize';
+import sequelize from '../config/database.js';
 
 class Contribuicao extends Model {
   public id!: string;
   public valor!: number;
   public data!: Date;
-  public metodo!: 'PIX' | 'Cartão' | 'Boleto' | 'Dinheiro';
+  public metodo!: 'PIX' | 'CartÃ£o' | 'Boleto' | 'Dinheiro';
   public status!: 'Confirmado' | 'Pendente' | 'Cancelado';
   public doadorId!: string;
   public observacoes!: string | null;
@@ -29,7 +29,7 @@ Contribuicao.init(
       defaultValue: DataTypes.NOW,
     },
     metodo: {
-      type: DataTypes.ENUM('PIX', 'Cartão', 'Boleto', 'Dinheiro'),
+      type: DataTypes.ENUM('PIX', 'CartÃ£o', 'Boleto', 'Dinheiro'),
       allowNull: false,
     },
     status: {

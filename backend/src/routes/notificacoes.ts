@@ -1,6 +1,6 @@
-import { Router } from 'express';
-import NotificacaoController from '../controllers/NotificacaoController';
-import { authenticate } from '../middleware/auth';
+﻿import { Router } from 'express';
+import NotificacaoController from '../controllers/NotificacaoController.js';
+import { authenticate } from '../middleware/auth.js';
 
 const router = Router();
 

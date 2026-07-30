@@ -1,9 +1,9 @@
-import { Router } from 'express';
-import DemandaController from '../controllers/DemandaController';
-import { authenticate } from '../middleware/auth';
-import { authorize } from '../middleware/rbac';
-import { validate } from '../middleware/validation';
-import { demandaSchema } from '../validators/schemas';
+﻿import { Router } from 'express';
+import DemandaController from '../controllers/DemandaController.js';
+import { authenticate } from '../middleware/auth.js';
+import { authorize } from '../middleware/rbac.js';
+import { validate } from '../middleware/validation.js';
+import { demandaSchema } from '../validators/schemas.js';
 
 const router = Router();
 

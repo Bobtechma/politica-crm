@@ -1,17 +1,17 @@
 import { Router } from 'express';
-import InstagramController from '../controllers/InstagramController';
-import authMiddleware from '../middlewares/auth'; // Assumindo que este middleware existe
+import InstagramController from '../controllers/InstagramController.js';
+import { authenticate } from '../middleware/auth.js';
 
 const instagramRoutes = Router();
 
-// Rotas de Autenticação (OAuth)
-instagramRoutes.get('/auth/url', authMiddleware, InstagramController.getAuthUrl);
+// Rotas de AutenticaÃ§Ã£o (OAuth)
+instagramRoutes.get('/auth/url', authenticate, InstagramController.getAuthUrl);
 instagramRoutes.get('/auth/callback', InstagramController.callback); // Sem middleware pois vem da Meta
-instagramRoutes.get('/status', authMiddleware, InstagramController.getAccountStatus);
+instagramRoutes.get('/status', authenticate, InstagramController.getAccountStatus);
 
-// Rotas de Conteúdo
-instagramRoutes.get('/posts', authMiddleware, InstagramController.getPosts);
-instagramRoutes.get('/metrics', authMiddleware, InstagramController.getMetrics);
-instagramRoutes.post('/posts', authMiddleware, InstagramController.createPost);
+// Rotas de ConteÃºdo
+instagramRoutes.get('/posts', authenticate, InstagramController.getPosts);
+instagramRoutes.get('/metrics', authenticate, InstagramController.getMetrics);
+instagramRoutes.post('/posts', authenticate, InstagramController.createPost);
 
 export default instagramRoutes;

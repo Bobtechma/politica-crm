@@ -1,6 +1,6 @@
-import { Request, Response } from 'express';
-import { Notificacao, Usuario } from '../models';
-import { logger } from '../utils/logger';
+﻿import { Request, Response } from 'express';
+import { Notificacao, Usuario } from '../models/index.js';
+import { logger } from '../utils/logger.js';
 
 export class NotificacaoController {
   listar = async (req: Request, res: Response): Promise<Response> => {
@@ -10,7 +10,7 @@ export class NotificacaoController {
       if (!usuarioId) {
         return res.status(401).json({
           success: false,
-          error: 'Usuário não autenticado',
+          error: 'UsuÃ¡rio nÃ£o autenticado',
         });
       }
 
@@ -38,14 +38,14 @@ export class NotificacaoController {
         data: formatadas,
       });
     } catch (error: any) {
-      logger.error('❌ Erro ao listar notificações:', {
+      logger.error('âŒ Erro ao listar notificaÃ§Ãµes:', {
         message: error.message,
         usuarioId: (req as any).usuario?.id
       });
       return res.status(200).json({
         success: true,
         data: [],
-        message: 'Temporariamente sem notificações'
+        message: 'Temporariamente sem notificaÃ§Ãµes'
       });
     }
   }
@@ -56,7 +56,7 @@ export class NotificacaoController {
       const { id } = req.params;
 
       if (!usuarioId) {
-        return res.status(401).json({ success: false, error: 'Não autorizado' });
+        return res.status(401).json({ success: false, error: 'NÃ£o autorizado' });
       }
       
       const notificacao = await Notificacao.findOne({
@@ -66,7 +66,7 @@ export class NotificacaoController {
       if (!notificacao) {
         return res.status(404).json({
           success: false,
-          error: 'Notificação não encontrada',
+          error: 'NotificaÃ§Ã£o nÃ£o encontrada',
         });
       }
 
@@ -74,10 +74,10 @@ export class NotificacaoController {
 
       return res.json({
         success: true,
-        message: 'Notificação marcada como lida',
+        message: 'NotificaÃ§Ã£o marcada como lida',
       });
     } catch (error: any) {
-      logger.error('Erro ao marcar notificação como lida:', error);
+      logger.error('Erro ao marcar notificaÃ§Ã£o como lida:', error);
       return res.status(500).json({
         success: false,
         error: error.message,
@@ -110,7 +110,7 @@ export class NotificacaoController {
   }
 
   private formatarTempo(data: any): string {
-    if (!data) return 'Algum tempo atrás';
+    if (!data) return 'Algum tempo atrÃ¡s';
     
     try {
       const agora = new Date();
@@ -122,9 +122,9 @@ export class NotificacaoController {
       
       if (diff < 0) return 'Agora mesmo';
       if (diff < 60) return 'Agora mesmo';
-      if (diff < 3600) return `${Math.floor(diff / 60)} min atrás`;
-      if (diff < 86400) return `${Math.floor(diff / 3600)}h atrás`;
-      if (diff < 2592000) return `${Math.floor(diff / 86400)} dias atrás`;
+      if (diff < 3600) return `${Math.floor(diff / 60)} min atrÃ¡s`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}h atrÃ¡s`;
+      if (diff < 2592000) return `${Math.floor(diff / 86400)} dias atrÃ¡s`;
       
       return dataNotif.toLocaleDateString('pt-BR');
     } catch (e) {

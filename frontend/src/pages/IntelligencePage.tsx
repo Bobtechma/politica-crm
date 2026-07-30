@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
+import ReactMarkdown from 'react-markdown'
 
 interface BemDeclarado {
   tipo: string
@@ -68,10 +69,13 @@ export function IntelligencePage() {
   const [estado, setEstado] = useState('')
   const [proposta, setProposta] = useState<PropostaState | null>(null)
   const [loadingProposta, setLoadingProposta] = useState(false)
+  const [dossieError, setDossieError] = useState<string | null>(null)
+  const [propostaError, setPropostaError] = useState<string | null>(null)
 
   const handleBuscarPatrimonio = async (force: boolean = false) => {
     if (!searchName.trim()) return toast.error('Nome é obrigatório.')
     setLoadingPatrimonio(true)
+    setDossieError(null)
     try {
       const query = new URLSearchParams({
         nome: searchName,
@@ -79,7 +83,7 @@ export function IntelligencePage() {
         localidade: localidadeInput,
         refresh: force ? 'true' : 'false'
       }).toString()
-      
+
       const res = await api.get<{ bens: BemDeclarado[], updatedAt: string }>(`/dossies/patrimonio?${query}`)
       if (res.success && res.data) {
         setDossie({
@@ -98,7 +102,9 @@ export function IntelligencePage() {
           toast.info(backendMessage || 'Nenhum patrimônio foi localizado para este candidato.');
         }
       } else {
-        toast.error(res.error || 'Erro na busca de patrimônio.');
+        const errorMsg = res.error || 'Erro na busca de patrimônio.'
+        setDossieError(errorMsg)
+        toast.error(errorMsg)
       }
     } finally {
       setLoadingPatrimonio(false)
@@ -151,6 +157,7 @@ export function IntelligencePage() {
   const handleGerarPropostas = async () => {
     if (!cidade.trim()) return toast.error('Informe a cidade.')
     setLoadingProposta(true)
+    setPropostaError(null)
     try {
       const query = estado ? `?cidade=${encodeURIComponent(cidade)}&estado=${encodeURIComponent(estado)}` : `?cidade=${encodeURIComponent(cidade)}`
       const res = await api.get<PropostaState>(`/propostas/gerar${query}`)
@@ -158,7 +165,9 @@ export function IntelligencePage() {
         setProposta(res.data)
         toast.success('Propostas geradas.')
       } else {
-        toast.error(res.error || 'Erro.')
+        const errorMsg = res.error || 'Erro.'
+        setPropostaError(errorMsg)
+        toast.error(errorMsg)
       }
     } finally {
       setLoadingProposta(false)
@@ -215,14 +224,37 @@ export function IntelligencePage() {
   const formatBRL = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v)
   const formatDateTime = (dateStr?: string) => {
     if (!dateStr) return '';
-    return new Intl.DateTimeFormat('pt-BR', { 
-      day: '2-digit', 
-      month: '2-digit', 
+    return new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit'
     }).format(new Date(dateStr));
   }
+
+  const renderProvenanceBadge = (meta?: { versao?: number; gerado_em?: string; confidence_score?: number }) => {
+    if (!meta) return null;
+    return (
+      <div className="flex items-center gap-2 mt-2 flex-wrap">
+        {meta.versao && (
+          <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
+            v{meta.versao}
+          </span>
+        )}
+        {meta.gerado_em && (
+          <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
+            {formatDateTime(meta.gerado_em)}
+          </span>
+        )}
+        {meta.confidence_score !== undefined && meta.confidence_score !== null && (
+          <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">
+            Confiança: {Math.round(meta.confidence_score * 100)}%
+          </span>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -326,12 +358,17 @@ export function IntelligencePage() {
                   </Button>
                 </div>
                 
-                {dossie.updatedAt && (
-                  <p className="text-[10px] text-slate-400 mb-4 flex items-center gap-1 bg-slate-50 p-1.5 rounded-lg border border-slate-100">
-                    <Loader2 className="w-2.5 h-2.5" />
-                    Atualizado em: {formatDateTime(dossie.updatedAt)}
-                  </p>
-                )}
+                 {dossie.updatedAt && (
+                   <p className="text-[10px] text-slate-400 mb-4 flex items-center gap-1 bg-slate-50 p-1.5 rounded-lg border border-slate-100">
+                     <Loader2 className="w-2.5 h-2.5" />
+                     Atualizado em: {formatDateTime(dossie.updatedAt)}
+                   </p>
+                 )}
+                 {renderProvenanceBadge({
+                   versao: (dossie as any).versao,
+                   gerado_em: (dossie as any).gerado_em,
+                   confidence_score: (dossie as any).confidence_score
+                 })}
                 <div className="space-y-3 max-h-[300px] overflow-y-auto">
                   {(!dossie.bensDeclarados || dossie.bensDeclarados.length === 0) ? (
                     <p className="text-sm text-slate-400">Nenhum registro.</p>
@@ -411,7 +448,21 @@ export function IntelligencePage() {
                   <p className="text-sm font-semibold text-[#002B5C]">Análise IA</p>
                 </div>
                 {dossie.resumoIA ? (
-                  <p className="text-sm text-slate-600 leading-relaxed">{dossie.resumoIA}</p>
+                  <div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-[10px] font-bold text-[#0056A3] bg-[#0056A3]/10 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                        Gerado por IA
+                      </span>
+                    </div>
+                    {renderProvenanceBadge({
+                      versao: (dossie as any).versao,
+                      gerado_em: (dossie as any).gerado_em,
+                      confidence_score: (dossie as any).confidence_score
+                    })}
+                    <div className="text-sm text-slate-600 leading-relaxed mt-3 prose prose-slate max-w-none">
+                      <ReactMarkdown>{dossie.resumoIA}</ReactMarkdown>
+                    </div>
+                  </div>
                 ) : (
                   <div className="text-center py-8">
                     <p className="text-xs text-slate-400 mb-3">Aguardando síntese</p>
@@ -430,11 +481,26 @@ export function IntelligencePage() {
             </div>
           )}
 
-          {!dossie && (
+          {!dossie && !dossieError && (
             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-16 text-center">
               <Brain className="w-12 h-12 text-slate-300 mx-auto mb-4" />
               <h3 className="text-lg font-semibold text-slate-500">Buscar Candidato</h3>
               <p className="text-sm text-slate-400 mt-1">Digite um nome para iniciar a análise</p>
+            </div>
+          )}
+
+          {dossieError && !dossie && (
+            <div className="bg-white rounded-2xl border border-rose-200 shadow-sm p-16 text-center">
+              <Brain className="w-12 h-12 text-rose-300 mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-slate-500">Erro ao carregar dossiê</h3>
+              <p className="text-sm text-slate-400 mt-1">{dossieError}</p>
+              <Button
+                onClick={() => handleBuscarPatrimonio()}
+                disabled={loadingPatrimonio}
+                className="mt-4 bg-[#0056A3] hover:bg-[#002B5C] text-white"
+              >
+                {loadingPatrimonio ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Tentar novamente'}
+              </Button>
             </div>
           )}
         </div>
@@ -505,11 +571,26 @@ export function IntelligencePage() {
             </div>
           )}
 
-          {!proposta && (
+          {!proposta && !propostaError && (
             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-16 text-center">
               <Sparkles className="w-12 h-12 text-slate-300 mx-auto mb-4" />
               <h3 className="text-lg font-semibold text-slate-500">Gerar Propostas</h3>
               <p className="text-sm text-slate-400 mt-1">Informe cidade e estado</p>
+            </div>
+          )}
+
+          {propostaError && !proposta && (
+            <div className="bg-white rounded-2xl border border-rose-200 shadow-sm p-16 text-center">
+              <Sparkles className="w-12 h-12 text-rose-300 mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-slate-500">Erro ao gerar propostas</h3>
+              <p className="text-sm text-slate-400 mt-1">{propostaError}</p>
+              <Button
+                onClick={handleGerarPropostas}
+                disabled={loadingProposta}
+                className="mt-4 bg-[#0056A3] hover:bg-[#002B5C] text-white"
+              >
+                {loadingProposta ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Tentar novamente'}
+              </Button>
             </div>
           )}
         </div>

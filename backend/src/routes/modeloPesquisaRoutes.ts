@@ -1,7 +1,7 @@
-import { Router } from 'express';
-import { ModeloPesquisaController } from '../controllers/ModeloPesquisaController';
-import { authenticate } from '../middleware/auth';
-import { requireRole } from '../middleware/rbac';
+﻿import { Router } from 'express';
+import { ModeloPesquisaController } from '../controllers/ModeloPesquisaController.js';
+import { authenticate } from '../middleware/auth.js';
+import { requireRole } from '../middleware/rbac.js';
 
 const router = Router();
 

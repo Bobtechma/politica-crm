@@ -1,10 +1,11 @@
 import cron from 'node-cron';
 import axios from 'axios';
-import InstagramAccount from '../models/InstagramAccount';
-import InstagramPost from '../models/InstagramPost';
-import InstagramEngagement from '../models/InstagramEngagement';
-import Apoiador from '../models/Apoiador';
-import { logger } from '../utils/logger';
+import { Op } from 'sequelize';
+import InstagramAccount from '../models/InstagramAccount.js';
+import InstagramPost from '../models/InstagramPost.js';
+import InstagramEngagement from '../models/InstagramEngagement.js';
+import Apoiador from '../models/Apoiador.js';
+import { logger } from '../utils/logger.js';
 
 class EngagementScheduler {
   constructor() {
@@ -13,7 +14,7 @@ class EngagementScheduler {
       this.syncEngagement();
     });
 
-    logger.info('📊 Engagement Scheduler inicializado (Check a cada 4 horas)');
+    logger.info('ðŸ“Š Engagement Scheduler inicializado (Check a cada 4 horas)');
   }
 
   public async syncEngagement() {
@@ -21,7 +22,7 @@ class EngagementScheduler {
       const account = await InstagramAccount.findOne({ where: { isActive: true } });
       if (!account) return;
 
-      // Buscar posts publicados nos últimos 30 dias para atualizar métricas
+      // Buscar posts publicados nos Ãºltimos 30 dias para atualizar mÃ©tricas
       const posts = await InstagramPost.findAll({
         where: { status: 'published' },
         limit: 50,
@@ -33,13 +34,13 @@ class EngagementScheduler {
         await this.syncPostEngagement(post, account);
       }
     } catch (error: any) {
-      logger.error('❌ Erro no syncEngagement:', error.message);
+      logger.error('âŒ Erro no syncEngagement:', error.message);
     }
   }
 
   private async syncPostEngagement(post: InstagramPost, account: InstagramAccount) {
     try {
-      // 1. Buscar Comentários do Post
+      // 1. Buscar ComentÃ¡rios do Post
       const commentsResponse = await axios.get(
         `https://graph.facebook.com/v18.0/${post.igPostId}/comments`,
         {
@@ -53,12 +54,12 @@ class EngagementScheduler {
       const comments = commentsResponse.data.data;
 
       for (const comment of comments) {
-        // Tentar identificar se o autor do comentário é um Apoiador/Liderança
+        // Tentar identificar se o autor do comentÃ¡rio Ã© um Apoiador/LideranÃ§a
         const apoiador = await Apoiador.findOne({
           where: { 
-            [require('sequelize').Op.or]: [
+            [Op.or]: [
               { instagramUsername: comment.username },
-              { observacoes: { [require('sequelize').Op.like]: `%ig:${comment.username}%` } }
+              { observacoes: { [Op.like]: `%ig:${comment.username}%` } }
             ]
           }
         });
@@ -78,10 +79,10 @@ class EngagementScheduler {
       }
 
       // 2. Buscar Insights de Likes
-      logger.info(`📈 Métricas sincronizadas para o post ${post.id}`);
+      logger.info(`ðŸ“ˆ MÃ©tricas sincronizadas para o post ${post.id}`);
 
     } catch (error: any) {
-      logger.error(`❌ Erro ao sincronizar post ${post.igPostId}:`, error.message);
+      logger.error(`âŒ Erro ao sincronizar post ${post.igPostId}:`, error.message);
     }
   }
 }

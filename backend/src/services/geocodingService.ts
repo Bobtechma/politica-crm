@@ -1,5 +1,5 @@
-import axios from 'axios';
-import { logger } from '../utils/logger';
+﻿import axios from 'axios';
+import { logger } from '../utils/logger.js';
 
 export interface Coordenadas {
   lat: number;
@@ -8,7 +8,7 @@ export interface Coordenadas {
 
 export class GeocodingService {
   /**
-   * Converte endereço em coordenadas usando OpenStreetMap (Nominatim)
+   * Converte endereÃ§o em coordenadas usando OpenStreetMap (Nominatim)
    */
   static async geocode(endereco: string, bairro: string, cidade: string, estado: string): Promise<Coordenadas | null> {
     try {
@@ -27,7 +27,7 @@ export class GeocodingService {
         const longitude = parseFloat(lon);
 
         if (isNaN(latitude) || isNaN(longitude)) {
-          logger.warn('Coordenadas inválidas recebidas do Nominatim', { lat, lon });
+          logger.warn('Coordenadas invÃ¡lidas recebidas do Nominatim', { lat, lon });
           return null;
         }
 
@@ -37,7 +37,7 @@ export class GeocodingService {
         };
       }
 
-      logger.warn('Nenhuma coordenada encontrada para o endereço', { query });
+      logger.warn('Nenhuma coordenada encontrada para o endereÃ§o', { query });
       return null;
     } catch (error: any) {
       logger.error('Erro ao buscar coordenadas (Nominatim)', { error: error.message });

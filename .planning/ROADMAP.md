@@ -1,8 +1,8 @@
 # RoadMap: CRM Político - Sys Politica
 
-## Current Milestone: V1.3 - Intelligence & Stability
+## Current Milestone: V1.3.1 - Robustez da Inteligência Eleitoral
 
-### Progresso Geral: 78%
+### Progresso Geral: 90%
 
 ---
 
@@ -37,30 +37,38 @@
 - [x] Header admin: layout grid simétrico e dropdown user corrigido (z-index/position)
 - [x] Folha de ponto (timesheet) A4 de uma página — margens e altura balanceadas
 
-### 🔄 Milestone 4: Intelligence & Stability (Em Progresso - 70%)
+### 🔄 Milestone 4: Intelligence & Stability (Em Progresso - 90%)
 
-#### ✅ Concluídos
+#### ✅ Concluídos (V1.3 original)
+- [x] Integração de Marketing do Instagram
 - [x] Integração OSINT com Tavily AI (SearchService)
 - [x] Módulo de Inteligência Eleitoral (IntelligencePage)
-  - [x] Propostas via IA (PropostasController)
-  - [x] Fix React error #31 em propostasIA (array de objetos mal renderizado)
 - [x] Dashboard - Expansão Regional
-  - [x] IntelligenceController.getIntelligenceRegional implementado
-  - [x] Fix crash TypeError .map() em dados regionais (elementos null da IA)
-  - [x] Frontend CandidateItem com guard clause defensivo
-  - [x] loadRegionalData com sanitização dupla (filter(Boolean) em todos os arrays)
-  - [x] Buscas paralelas por cargo (governador, senado, deputados)
-  - [x] Prompt aprimorado: IA usa conhecimento próprio + dados de busca
-  - [x] Cobertura de candidatos regionais ampliada (ex: Eduardo Braide/MA)
 - [x] Otimização de Performance - Dashboard
-  - [x] Debounce em inputs de busca (memória 2-3GB → estável)
-  - [x] Paginação em listas grandes (férias, apoiadores)
-  - [x] Backend: pipeline $unwind substituído por aggregation otimizada
-- [x] Calendário Paroquial — visualização mensal em grade premium
-- [x] Correção z-index menus (notificação e usuário) — sobreposição indevida
-- [x] Servidor de Licença de Ausência — fix 500 erro (parsing de datas inválidas)
+- [x] Calendário Paroquial
+- [x] Correção z-index menus
+- [x] Servidor de Licença de Ausência fix
 
-#### 🔲 Pendentes
+#### ✅ Fase V1.3.1: Robustez da Inteligência Eleitoral (Concluída)
+- [x] AIOrchestrator com fallback Mistral → Gemini → mock seguro
+- [x] Retry com exponential backoff e timeout de 30s
+- [x] Refatorar limparEParsearJSON com validação Zod
+- [x] Corrigir chamadas erradas no IntelligenceController
+- [x] Campos de provenance nos modelos (versao, confidence_score, fontes, gerado_em)
+- [x] Versionamento de dossiês e propostas
+- [x] CacheService com TTL e stale-while-revalidate
+- [x] DataValidationPipeline para pesquisas e dossiês
+- [x] `PesquisaController` com endpoint `analise` e validação automática
+- [x] `PoliticalAnalyticsPage` com dados reais da API
+- [x] `useDigitalPulse` com AbortController e retry
+- [x] Scoring de credibilidade de fontes Tavily
+- [x] Health check de dependências de IA
+- [x] Métricas estruturadas de qualidade
+- [x] Endpoint de versionamento de dossiês (`GET /api/dossies/:id/versoes`)
+- [x] ReactMarkdown padronizado em conteúdo IA
+- [x] Retry e estado de erro em todas as chamadas de inteligência do frontend
+
+#### 🔲 Pendentes (V1.3 original)
 - [ ] Varredura patrimonial (TSE)
 - [ ] Mapa interativo de zonas eleitorais (Leaflet — em progresso parcial)
 - [ ] Temas em alta por região (getTemasEmAlta integrado ao Dashboard)
@@ -83,7 +91,23 @@
 
 ## Notas de Release
 
-### v1.3.0 (Em desenvolvimento)
+### v1.3.1 (Concluído)
+- AIOrchestrator: fallback Mistral → Gemini, retry 3x com backoff, timeout 30s
+- Provenance em dossiês e propostas: versão, confidence, fontes, timestamp
+- Validação Zod em saídas de IA via askStructured
+- Correção de bugs críticos no IntelligenceController (métodos errados corrigidos)
+- PoliticalAnalyticsPage com dados reais da API (não mais arrays vazios)
+- useDigitalPulse com AbortController e retry
+- Cache TTL (6h inteligência, 24h dossiês/propostas)
+- DataValidationPipeline e endpoint de análise de pesquisas
+- Health check `/api/health/inteligencia` com status de Gemini e Tavily
+- Métricas de qualidade de IA (taxa de sucesso, latency p95, cache hit/miss)
+- Scoring de credibilidade de fontes Tavily
+- Endpoint de versionamento de dossiês (`GET /api/dossies/:id/versoes`)
+- ReactMarkdown padronizado em todo conteúdo IA
+- Retry e estado de erro em todas as páginas de inteligência
+
+### v1.3.0
 - Módulo de Inteligência Eleitoral completo (candidatos, regional, temas)
 - Fix crash Dashboard Expansão Regional (TypeError .map() em dados IA)
 - Buscas paralelas por cargo com cobertura ampliada de candidatos
@@ -109,5 +133,5 @@
 
 ---
 
-*Last updated: 2026-05-05*
-*Updated by Antigravity AI*
+*Last updated: 2026-07-21*
+*Updated by Kilo (Kilo AI)*

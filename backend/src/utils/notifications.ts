@@ -1,4 +1,4 @@
-import { Notificacao } from '../models/index';
+﻿import { Notificacao } from '../models/index.js';
 
 export async function criarNotificacao(data: {
   usuarioId: string;
@@ -10,7 +10,7 @@ export async function criarNotificacao(data: {
   try {
     await Notificacao.create(data);
   } catch (error) {
-    console.error('Erro ao criar notificação:', error);
+    console.error('Erro ao criar notificaÃ§Ã£o:', error);
   }
 }
 

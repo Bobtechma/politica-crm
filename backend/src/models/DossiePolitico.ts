@@ -1,20 +1,25 @@
-import { DataTypes, Model, Optional } from 'sequelize';
-import sequelize from '../config/database';
+﻿import { DataTypes, Model, Optional } from 'sequelize';
+import sequelize from '../config/database.js';
 
 interface DossiePoliticoAttributes {
   id: string;
   nomePolitico: string;
   cpf: string | null;
-  noticiasPositivas: any; // Armazenar JSON de notícias
-  noticiasNegativas: any; // Armazenar JSON de notícias
-  bensDeclarados: any; // Armazenar JSON de bens do TSE / Portal
-  processos: any; // Resumo ou JSON de processos encontrados
-  resumoIA: string | null; // O texto de resumo gerado pela IA (Gemini)
+  noticiasPositivas: any;
+  noticiasNegativas: any;
+  bensDeclarados: any;
+  processos: any;
+  resumoIA: string | null;
+  versao: number;
+  confidence_score: number | null;
+  fontes: any;
+  gerado_em: Date | null;
+  prompt_utilizado: string | null;
   createdAt?: Date;
   updatedAt?: Date;
 }
 
-interface DossiePoliticoCreationAttributes extends Optional<DossiePoliticoAttributes, 'id' | 'cpf' | 'noticiasPositivas' | 'noticiasNegativas' | 'bensDeclarados' | 'processos' | 'resumoIA'> {}
+interface DossiePoliticoCreationAttributes extends Optional<DossiePoliticoAttributes, 'id' | 'cpf' | 'noticiasPositivas' | 'noticiasNegativas' | 'bensDeclarados' | 'processos' | 'resumoIA' | 'versao' | 'confidence_score' | 'fontes' | 'gerado_em' | 'prompt_utilizado'> {}
 
 class DossiePolitico extends Model<DossiePoliticoAttributes, DossiePoliticoCreationAttributes> implements DossiePoliticoAttributes {
   declare id: string;
@@ -25,6 +30,11 @@ class DossiePolitico extends Model<DossiePoliticoAttributes, DossiePoliticoCreat
   declare bensDeclarados: any;
   declare processos: any;
   declare resumoIA: string | null;
+  declare versao: number;
+  declare confidence_score: number | null;
+  declare fontes: any;
+  declare gerado_em: Date | null;
+  declare prompt_utilizado: string | null;
   declare createdAt: Date;
   declare updatedAt: Date;
 }
@@ -61,6 +71,27 @@ DossiePolitico.init(
       defaultValue: [],
     },
     resumoIA: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+    versao: {
+      type: DataTypes.INTEGER,
+      defaultValue: 1,
+      allowNull: false,
+    },
+    confidence_score: {
+      type: DataTypes.DECIMAL(3, 2),
+      allowNull: true,
+    },
+    fontes: {
+      type: DataTypes.JSONB,
+      defaultValue: [],
+    },
+    gerado_em: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+    prompt_utilizado: {
       type: DataTypes.TEXT,
       allowNull: true,
     },

@@ -1,7 +1,8 @@
 import { Request, Response } from 'express';
-import { Apoiador, Op, fn, col } from '../models';
+import { Apoiador, Op, fn, col } from '../models/index.js';
 import path from 'path';
-import { exportService } from '../services/exportService';
+import { exportService } from '../services/exportService.js';
+import { v2 as cloudinary } from 'cloudinary';
 
 export class ApoiadorController {
   async uploadFoto(req: Request, res: Response): Promise<Response> {
@@ -9,7 +10,7 @@ export class ApoiadorController {
       const apoiador = await Apoiador.findByPk(req.params.id);
 
       if (!apoiador) {
-        return res.status(404).json({ success: false, error: 'Apoiador não encontrado' });
+        return res.status(404).json({ success: false, error: 'Apoiador nÃ£o encontrado' });
       }
 
       if (!(req as any).file) {
@@ -20,7 +21,6 @@ export class ApoiadorController {
 
       if (process.env.NODE_ENV === 'production') {
         // Upload buffer to Cloudinary
-        const cloudinary = require('cloudinary').v2;
         cloudinary.config({
           cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
           api_key: process.env.CLOUDINARY_API_KEY,
@@ -82,9 +82,9 @@ export class ApoiadorController {
 
       if (error.name === 'SequelizeValidationError' || error.name === 'SequelizeUniqueConstraintError') {
         errorMessage = error.errors.map((e: any) => e.message).join(', ');
-        // Tradução amigável para erro de unicidade comum
+        // TraduÃ§Ã£o amigÃ¡vel para erro de unicidade comum
         if (errorMessage.includes('cpf must be unique')) {
-          errorMessage = 'Este CPF já está cadastrado no sistema.';
+          errorMessage = 'Este CPF jÃ¡ estÃ¡ cadastrado no sistema.';
         }
       }
 
@@ -157,7 +157,7 @@ export class ApoiadorController {
       if (!apoiador) {
         return res.status(404).json({
           success: false,
-          error: 'Apoiador não encontrado',
+          error: 'Apoiador nÃ£o encontrado',
         });
       }
 
@@ -180,7 +180,7 @@ export class ApoiadorController {
       if (!apoiador) {
         return res.status(404).json({
           success: false,
-          error: 'Apoiador não encontrado',
+          error: 'Apoiador nÃ£o encontrado',
         });
       }
 
@@ -212,7 +212,7 @@ export class ApoiadorController {
       if (error.name === 'SequelizeValidationError' || error.name === 'SequelizeUniqueConstraintError') {
         errorMessage = error.errors.map((e: any) => e.message).join(', ');
         if (errorMessage.includes('cpf must be unique')) {
-          errorMessage = 'Este CPF já está cadastrado no sistema.';
+          errorMessage = 'Este CPF jÃ¡ estÃ¡ cadastrado no sistema.';
         }
       }
 
@@ -230,7 +230,7 @@ export class ApoiadorController {
       if (!apoiador) {
         return res.status(404).json({
           success: false,
-          error: 'Apoiador não encontrado',
+          error: 'Apoiador nÃ£o encontrado',
         });
       }
 
@@ -255,7 +255,7 @@ export class ApoiadorController {
       if (!lat || !lng) {
         return res.status(400).json({
           success: false,
-          error: 'Latitude e Longitude são obrigatórios',
+          error: 'Latitude e Longitude sÃ£o obrigatÃ³rios',
         });
       }
 
@@ -280,7 +280,7 @@ export class ApoiadorController {
 
   async estatisticas(req: Request, res: Response): Promise<Response> {
     try {
-      console.log('Buscando estatísticas de apoiadores...');
+      console.log('Buscando estatÃ­sticas de apoiadores...');
       const total = await Apoiador.count({ where: { ativo: true } });
       const porTipo = await Apoiador.findAll({
         attributes: [
@@ -299,7 +299,7 @@ export class ApoiadorController {
         group: ['regiao_id'],
       });
 
-      console.log('Estatísticas de apoiadores recuperadas:', { total });
+      console.log('EstatÃ­sticas de apoiadores recuperadas:', { total });
 
       return res.json({
         success: true,
@@ -310,7 +310,7 @@ export class ApoiadorController {
         },
       });
     } catch (error: any) {
-      console.error('Erro ao buscar estatísticas de apoiadores:', error);
+      console.error('Erro ao buscar estatÃ­sticas de apoiadores:', error);
       return res.status(500).json({
         success: false,
         error: error.message,

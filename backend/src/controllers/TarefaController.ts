@@ -1,8 +1,8 @@
-import { Request, Response } from 'express';
-import { Tarefa, Usuario, Op } from '../models';
-import { AuthRequest } from '../middleware/auth';
-import { criarNotificacao } from '../utils/notifications';
-import { exportService } from '../services/exportService';
+﻿import { Request, Response } from 'express';
+import { Tarefa, Usuario, Op } from '../models/index.js';
+import { AuthRequest } from '../middleware/auth.js';
+import { criarNotificacao } from '../utils/notifications.js';
+import { exportService } from '../services/exportService.js';
 
 export class TarefaController {
   async criar(req: Request, res: Response): Promise<Response> {
@@ -15,7 +15,7 @@ export class TarefaController {
           usuarioId: responsavelId,
           tipo: 'TAREFA',
           titulo: 'Nova Tarefa',
-          mensagem: `Você foi atribuído à tarefa "${titulo}"`,
+          mensagem: `VocÃª foi atribuÃ­do Ã  tarefa "${titulo}"`,
           link: `/tarefas?id=${tarefa.id}`,
         });
       }
@@ -50,7 +50,7 @@ export class TarefaController {
         where.status = { [Op.ne]: 'CANCELADA' };
       }
 
-      // Filtro de Responsável
+      // Filtro de ResponsÃ¡vel
       if (responsavel_id && responsavel_id !== 'undefined' && responsavel_id !== 'null') {
         where.responsavelId = responsavel_id;
       }
@@ -60,7 +60,7 @@ export class TarefaController {
         where.eventoId = evento_id;
       }
 
-      // Filtro de Busca (Título ou Descrição)
+      // Filtro de Busca (TÃ­tulo ou DescriÃ§Ã£o)
       if (search && search !== '') {
         where[Op.or] = [
           { titulo: { [Op.iLike]: `%${search}%` } },
@@ -104,7 +104,7 @@ export class TarefaController {
         },
       });
     } catch (error: any) {
-      console.error('ERRO CRÍTICO ao listar tarefas:', error);
+      console.error('ERRO CRÃTICO ao listar tarefas:', error);
       return res.status(500).json({ 
         success: false, 
         error: 'Erro interno ao processar listagem de tarefas',
@@ -125,7 +125,7 @@ export class TarefaController {
       });
 
       if (!tarefa) {
-        return res.status(404).json({ success: false, error: 'Tarefa não encontrada' });
+        return res.status(404).json({ success: false, error: 'Tarefa nÃ£o encontrada' });
       }
 
       return res.json({ success: true, data: tarefa });
@@ -138,7 +138,7 @@ export class TarefaController {
     try {
       const tarefa = await Tarefa.findByPk(req.params.id);
       if (!tarefa) {
-        return res.status(404).json({ success: false, error: 'Tarefa não encontrada' });
+        return res.status(404).json({ success: false, error: 'Tarefa nÃ£o encontrada' });
       }
 
       const { status: novoStatus } = req.body;
@@ -159,7 +159,7 @@ export class TarefaController {
       const tarefa = await Tarefa.findByPk(req.params.id);
 
       if (!tarefa) {
-        return res.status(404).json({ success: false, error: 'Tarefa não encontrada' });
+        return res.status(404).json({ success: false, error: 'Tarefa nÃ£o encontrada' });
       }
 
       const updateData: any = { status };
@@ -198,7 +198,7 @@ export class TarefaController {
     try {
       const tarefa = await Tarefa.findByPk(req.params.id);
       if (!tarefa) {
-        return res.status(404).json({ success: false, error: 'Tarefa não encontrada' });
+        return res.status(404).json({ success: false, error: 'Tarefa nÃ£o encontrada' });
       }
       await tarefa.update({ status: 'CANCELADA' });
       return res.json({ success: true, message: 'Tarefa cancelada' });
@@ -222,14 +222,14 @@ export class TarefaController {
       });
 
       const columns = [
-        { header: 'Título', key: 'titulo', width: 30 },
+        { header: 'TÃ­tulo', key: 'titulo', width: 30 },
         { header: 'Status', key: 'status', width: 15 },
         { header: 'Prioridade', key: 'prioridade', width: 15 },
         { header: 'Data Limite', key: 'dataLimite', width: 15 }
       ];
 
       if (format === 'pdf') {
-        const buffer = await exportService.generatePdf(tarefas, columns, 'Relatório de Tarefas');
+        const buffer = await exportService.generatePdf(tarefas, columns, 'RelatÃ³rio de Tarefas');
         res.setHeader('Content-Type', 'application/pdf');
         res.setHeader('Content-Disposition', 'attachment; filename=tarefas.pdf');
         return res.send(buffer);

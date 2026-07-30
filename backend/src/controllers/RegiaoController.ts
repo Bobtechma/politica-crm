@@ -1,5 +1,5 @@
-import { Request, Response } from 'express';
-import { Regiao, Usuario, sequelize, QueryTypes } from '../models';
+﻿import { Request, Response } from 'express';
+import { Regiao, Usuario, sequelize, QueryTypes } from '../models/index.js';
 
 export class RegiaoController {
   async criar(req: Request, res: Response): Promise<Response> {
@@ -52,7 +52,7 @@ export class RegiaoController {
       });
 
       if (!regiao) {
-        return res.status(404).json({ success: false, error: 'Região não encontrada' });
+        return res.status(404).json({ success: false, error: 'RegiÃ£o nÃ£o encontrada' });
       }
 
       return res.json({ success: true, data: regiao });
@@ -65,7 +65,7 @@ export class RegiaoController {
     try {
       const regiao = await Regiao.findByPk(req.params.id);
       if (!regiao) {
-        return res.status(404).json({ success: false, error: 'Região não encontrada' });
+        return res.status(404).json({ success: false, error: 'RegiÃ£o nÃ£o encontrada' });
       }
       await regiao.update(req.body);
       return res.json({ success: true, data: regiao });
@@ -78,10 +78,10 @@ export class RegiaoController {
     try {
       const regiao = await Regiao.findByPk(req.params.id);
       if (!regiao) {
-        return res.status(404).json({ success: false, error: 'Região não encontrada' });
+        return res.status(404).json({ success: false, error: 'RegiÃ£o nÃ£o encontrada' });
       }
       await regiao.destroy();
-      return res.json({ success: true, message: 'Região excluída com sucesso' });
+      return res.json({ success: true, message: 'RegiÃ£o excluÃ­da com sucesso' });
     } catch (error: any) {
       return res.status(500).json({ success: false, error: error.message });
     }

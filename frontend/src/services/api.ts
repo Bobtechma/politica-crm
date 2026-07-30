@@ -129,8 +129,8 @@ class ApiClient {
     }
   }
 
-  get<T>(endpoint: string) {
-    return this.request<T>(endpoint, { method: 'GET' })
+  get<T>(endpoint: string, options?: RequestInit) {
+    return this.request<T>(endpoint, { method: 'GET', ...options })
   }
 
   post<T>(endpoint: string, body?: unknown, options: RequestInit = {}) {

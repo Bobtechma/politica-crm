@@ -1,6 +1,7 @@
 {
   "name": "politica-crm-api",
   "version": "1.0.0",
+  "type": "module",
   "description": "Sistema de Gestão de Campanha Política - API REST",
   "workspaces": [
     "frontend",

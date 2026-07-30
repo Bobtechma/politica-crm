@@ -1,8 +1,8 @@
-import { Request, Response } from 'express';
-import { Eleitor, Regiao, AuditLog, Apoiador, Op, sequelize } from '../models';
-import { logger } from '../utils/logger';
-import { GeocodingService } from '../services/geocodingService';
-import { IAService } from '../services/iaService';
+﻿import { Request, Response } from 'express';
+import { Eleitor, Regiao, AuditLog, Apoiador, Op, sequelize } from '../models/index.js';
+import { logger } from '../utils/logger.js';
+import { GeocodingService } from '../services/geocodingService.js';
+import { IAService } from '../services/iaService.js';
 
 export class EleitorController {
   
@@ -35,29 +35,29 @@ export class EleitorController {
       if (!usuarioId) {
         return res.status(401).json({ 
           success: false, 
-          error: 'Sessão expirada ou usuário não autenticado.' 
+          error: 'SessÃ£o expirada ou usuÃ¡rio nÃ£o autenticado.' 
         });
       }
 
-      // 1. Validação de CPF Duplicado
+      // 1. ValidaÃ§Ã£o de CPF Duplicado
       if (cpf) {
         const existente = await Eleitor.findOne({ where: { cpf } });
         if (existente) {
           return res.status(400).json({ 
             success: false, 
-            error: 'Este CPF já está cadastrado em nossa base de eleitores.' 
+            error: 'Este CPF jÃ¡ estÃ¡ cadastrado em nossa base de eleitores.' 
           });
         }
       }
 
-      // 2. Geocodificação Automática
+      // 2. GeocodificaÃ§Ã£o AutomÃ¡tica
       let coordenadas = null;
       try {
         if (endereco && cidade && estado) {
           coordenadas = await GeocodingService.geocode(endereco, bairro || '', cidade, estado);
         }
       } catch (geoError) {
-        logger.warn('Falha na geocodificação ao criar eleitor', { error: geoError.message });
+        logger.warn('Falha na geocodificaÃ§Ã£o ao criar eleitor', { error: geoError.message });
       }
 
       // 3. IA de Sentimento
@@ -67,7 +67,7 @@ export class EleitorController {
           sentimentoIA = await IAService.analisarSentimento(observacoes);
         }
       } catch (iaError) {
-        logger.warn('Falha na análise de sentimento IA ao criar eleitor', { error: iaError.message });
+        logger.warn('Falha na anÃ¡lise de sentimento IA ao criar eleitor', { error: iaError.message });
       }
 
       const eleitor = await Eleitor.create({
@@ -104,14 +104,14 @@ export class EleitorController {
     } catch (error: any) {
       logger.error('Erro ao criar eleitor', { error: error.message, stack: error.stack });
       
-      let errorMessage = 'Erro ao criar eleitor. Verifique se todos os campos obrigatórios estão preenchidos corretamente.';
+      let errorMessage = 'Erro ao criar eleitor. Verifique se todos os campos obrigatÃ³rios estÃ£o preenchidos corretamente.';
       let statusCode = 500;
 
       if (error.name === 'SequelizeValidationError' || error.name === 'SequelizeUniqueConstraintError') {
         errorMessage = error.errors.map((e: any) => e.message).join(', ');
         statusCode = 400;
         if (errorMessage.includes('cpf must be unique')) {
-          errorMessage = 'Este CPF já está cadastrado em nossa base de eleitores.';
+          errorMessage = 'Este CPF jÃ¡ estÃ¡ cadastrado em nossa base de eleitores.';
         }
       }
 
@@ -131,28 +131,39 @@ export class EleitorController {
         }
       });
 
-      // Transform for heatmap visualization
       const heatmapData = eleitores
-        .filter(e => {
-          if (!e.coordenadas || typeof e.coordenadas !== 'object') return false;
-          const lat = Number(e.coordenadas.lat);
-          const lng = Number(e.coordenadas.lng);
-          return !isNaN(lat) && !isNaN(lng);
+        .map(e => {
+          const coords = (e as any).coordenadas;
+          if (!coords || typeof coords !== 'object') return null;
+
+          const lat = Number(coords.lat);
+          const lng = Number(coords.lng);
+
+          if (isNaN(lat) || isNaN(lng)) return null;
+
+          return {
+            lat,
+            lng,
+            intensity: e.sentimento === 'Apoiador' ? 1 : (e.sentimento === 'Opositor' ? 0.3 : 0.6),
+            info: {
+              sentimento: e.sentimento,
+              interesse: e.interessePrincipal
+            }
+          };
         })
-        .map(e => ({
-          lat: Number(e.coordenadas.lat),
-          lng: Number(e.coordenadas.lng),
-          intensity: e.sentimento === 'Apoiador' ? 1 : (e.sentimento === 'Opositor' ? 0.3 : 0.6),
-          info: {
-            sentimento: e.sentimento,
-            interesse: e.interessePrincipal
-          }
-        }));
+        .filter((item): item is NonNullable<typeof item> => item !== null);
 
       return res.status(200).json({ success: true, data: heatmapData });
     } catch (error: any) {
-      logger.error('Erro ao buscar dados do mapa de calor', { error: error.message });
-      return res.status(500).json({ success: false, error: 'Erro ao processar dados de geolocalização' });
+      logger.error('Erro ao buscar dados do mapa de calor', { 
+        error: error.message, 
+        stack: error.stack 
+      });
+      return res.status(500).json({ 
+        success: false, 
+        error: 'Erro ao processar dados de geolocalização',
+        details: process.env.NODE_ENV === 'development' ? error.message : undefined
+      });
     }
   }
 
@@ -171,14 +182,14 @@ export class EleitorController {
         }
       });
 
-      // Agregação por bairro
       const bairroStats: any = {};
       
       eleitores.forEach(e => {
-        if (!e.coordenadas || typeof e.coordenadas !== 'object') return;
+        const coords = (e as any).coordenadas;
+        if (!coords || typeof coords !== 'object') return;
         
-        const lat = Number(e.coordenadas.lat);
-        const lng = Number(e.coordenadas.lng);
+        const lat = Number(coords.lat);
+        const lng = Number(coords.lng);
         
         if (isNaN(lat) || isNaN(lng)) return;
         
@@ -194,7 +205,6 @@ export class EleitorController {
           };
         }
         bairroStats[key].count += 1;
-        // Peso baseado no sentimento: Apoiador vale mais para o calor
         bairroStats[key].intensity += e.sentimento === 'Apoiador' ? 1 : e.sentimento === 'Indeciso' ? 0.5 : 0.2;
       });
 
@@ -202,8 +212,15 @@ export class EleitorController {
 
       return res.status(200).json({ success: true, data: heatmapData });
     } catch (error: any) {
-      logger.error('Erro ao buscar heatmap por bairro', { error: error.message });
-      return res.status(500).json({ success: false, error: 'Erro ao processar agregação por bairro' });
+      logger.error('Erro ao buscar heatmap por bairro', { 
+        error: error.message, 
+        stack: error.stack 
+      });
+      return res.status(500).json({ 
+        success: false, 
+        error: 'Erro ao processar agregação por bairro',
+        details: process.env.NODE_ENV === 'development' ? error.message : undefined
+      });
     }
   }
 
@@ -211,14 +228,14 @@ export class EleitorController {
     try {
       const { observacoes } = req.body;
       if (!observacoes) {
-        return res.status(400).json({ success: false, error: 'Observações não fornecidas' });
+        return res.status(400).json({ success: false, error: 'ObservaÃ§Ãµes nÃ£o fornecidas' });
       }
 
       const sentimento = await IAService.analisarSentimento(observacoes);
       return res.status(200).json({ success: true, sentimento });
     } catch (error: any) {
       logger.error('Erro ao sugerir sentimento', { error: error.message });
-      return res.status(500).json({ success: false, error: 'Erro na análise de IA' });
+      return res.status(500).json({ success: false, error: 'Erro na anÃ¡lise de IA' });
     }
   }
   static async getSentimentSummary(req: Request, res: Response) {
@@ -254,7 +271,7 @@ export class EleitorController {
       });
     } catch (error: any) {
       logger.error('Erro ao gerar resumo de sentimento', { error: error.message });
-      return res.status(500).json({ success: false, error: 'Erro ao processar inteligência' });
+      return res.status(500).json({ success: false, error: 'Erro ao processar inteligÃªncia' });
     }
   }
 
@@ -283,14 +300,14 @@ export class EleitorController {
         interesses: eleitores.map(e => e.interessePrincipal).filter(Boolean)
       };
 
-      const prompt = `Gere um relatório analítico premium para um candidato político com base nos seguintes dados da base de eleitores:
+      const prompt = `Gere um relatÃ³rio analÃ­tico premium para um candidato polÃ­tico com base nos seguintes dados da base de eleitores:
       ${JSON.stringify(data)}
       
-      O relatório deve ter:
-      1. Análise Geral do Cenário (tom profissional e estratégico)
-      2. Pontos Fortes (onde há mais apoiadores)
-      3. Zonas de Atenção (onde há mais indecisos ou opositores)
-      4. Recomendação Estratégica (próximos passos para a campanha)
+      O relatÃ³rio deve ter:
+      1. AnÃ¡lise Geral do CenÃ¡rio (tom profissional e estratÃ©gico)
+      2. Pontos Fortes (onde hÃ¡ mais apoiadores)
+      3. Zonas de AtenÃ§Ã£o (onde hÃ¡ mais indecisos ou opositores)
+      4. RecomendaÃ§Ã£o EstratÃ©gica (prÃ³ximos passos para a campanha)
       
       Retorne em formato Markdown rico, usando emojis e negritos para destacar pontos chave.`;
 
@@ -298,14 +315,14 @@ export class EleitorController {
 
       return res.status(200).json({ success: true, data: relatorio });
     } catch (error: any) {
-      logger.error('Erro ao gerar relatório IA', { error: error.message });
-      return res.status(500).json({ success: false, error: 'Erro ao gerar relatório com inteligência artificial' });
+      logger.error('Erro ao gerar relatÃ³rio IA', { error: error.message });
+      return res.status(500).json({ success: false, error: 'Erro ao gerar relatÃ³rio com inteligÃªncia artificial' });
     }
   }
 
   static async estatisticas(req: Request, res: Response) {
     try {
-      // Otimização: Busca contagens agrupadas por sentimento em uma única query
+      // OtimizaÃ§Ã£o: Busca contagens agrupadas por sentimento em uma Ãºnica query
       const sentimentoCounts = await Eleitor.findAll({
         attributes: [
           'sentimento',
@@ -353,8 +370,8 @@ export class EleitorController {
         }
       });
     } catch (error: any) {
-      logger.error('Erro ao buscar estatísticas de eleitores', { error: error.message, stack: error.stack });
-      return res.status(500).json({ success: false, error: 'Erro ao buscar estatísticas' });
+      logger.error('Erro ao buscar estatÃ­sticas de eleitores', { error: error.message, stack: error.stack });
+      return res.status(500).json({ success: false, error: 'Erro ao buscar estatÃ­sticas' });
     }
   }
   static async update(req: Request, res: Response) {
@@ -371,27 +388,27 @@ export class EleitorController {
       if (!usuarioId) {
         return res.status(401).json({ 
           success: false, 
-          error: 'Sessão expirada ou usuário não autenticado.' 
+          error: 'SessÃ£o expirada ou usuÃ¡rio nÃ£o autenticado.' 
         });
       }
 
       const eleitor = await Eleitor.findByPk(id);
       if (!eleitor) {
-        return res.status(404).json({ success: false, error: 'Eleitor não encontrado.' });
+        return res.status(404).json({ success: false, error: 'Eleitor nÃ£o encontrado.' });
       }
 
-      // 1. Validação de CPF Duplicado (exceto para o próprio registro)
+      // 1. ValidaÃ§Ã£o de CPF Duplicado (exceto para o prÃ³prio registro)
       if (cpf && cpf !== eleitor.cpf) {
         const existente = await Eleitor.findOne({ where: { cpf } });
         if (existente) {
           return res.status(400).json({ 
             success: false, 
-            error: 'Este CPF já está cadastrado em outro eleitor.' 
+            error: 'Este CPF jÃ¡ estÃ¡ cadastrado em outro eleitor.' 
           });
         }
       }
 
-      // 2. Geocodificação Automática (se o endereço mudar)
+      // 2. GeocodificaÃ§Ã£o AutomÃ¡tica (se o endereÃ§o mudar)
       let coordenadas = eleitor.coordenadas;
       if (endereco !== eleitor.endereco || cidade !== eleitor.cidade || estado !== eleitor.estado) {
         try {
@@ -400,11 +417,11 @@ export class EleitorController {
             if (novasCoordenadas) coordenadas = novasCoordenadas;
           }
         } catch (geoError) {
-          logger.warn('Falha na geocodificação ao atualizar eleitor', { error: geoError.message });
+          logger.warn('Falha na geocodificaÃ§Ã£o ao atualizar eleitor', { error: geoError.message });
         }
       }
 
-      // 3. IA de Sentimento (se as observações mudarem e o sentimento for 'Indeciso' ou manual não fornecido)
+      // 3. IA de Sentimento (se as observaÃ§Ãµes mudarem e o sentimento for 'Indeciso' ou manual nÃ£o fornecido)
       let sentimentoIA = sentimento || eleitor.sentimento;
       if (observacoes !== eleitor.observacoes && (!sentimento || sentimento === 'Indeciso')) {
         try {
@@ -412,7 +429,7 @@ export class EleitorController {
             sentimentoIA = await IAService.analisarSentimento(observacoes);
           }
         } catch (iaError) {
-          logger.warn('Falha na análise de sentimento IA ao atualizar eleitor', { error: iaError.message });
+          logger.warn('Falha na anÃ¡lise de sentimento IA ao atualizar eleitor', { error: iaError.message });
         }
       }
 
